@@ -2,25 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  Check,
-  ChevronLeft,
-  Copy,
-  Heart,
-  Loader2,
-  LogOut,
-  Timer,
-  Trophy,
-  Users,
-} from "lucide-react";
 import BottomNav from "./BottomNav";
 import SprintTimer from "./SprintTimer";
+import { NameTag, NudgeChips, NudgeToast, SprintersCard, WinsFeed } from "./RoomParts";
 import {
   PRESET_NUDGES,
   completeRoomSprint,
   computeRemainingSeconds,
   fetchRoomSnapshot,
-  formatCountdown,
   isRecentNudge,
   sendRoomNudge,
   startRoomSprint,
@@ -225,7 +214,7 @@ export default function FriendRoomView({ roomCode }: FriendRoomViewProps) {
       });
       setNudgeNotice(
         result.ok
-          ? "Nudge sent — zero guilt, full support."
+          ? "Nudge sent. Zero guilt, full support."
           : (result.error ?? "Could not send that just now."),
       );
     },
@@ -240,56 +229,56 @@ export default function FriendRoomView({ roomCode }: FriendRoomViewProps) {
 
   if (!configured) {
     return (
-      <main className="flex flex-col gap-6">
+      <main className="flex flex-col gap-7">
         <section
           aria-label="Supabase setup needed"
-          className="flex flex-col gap-4 rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-5 shadow-sm"
+          className="flex flex-col gap-4 pt-2"
         >
-          <h1 className="font-display text-2xl font-semibold text-[#1f2c27]">
-            Real rooms need a quick setup
-          </h1>
-          <p className="text-sm leading-relaxed text-[#576660]">
-            Friend rooms run on a free Supabase project. Nothing is broken —
-            your solo rescues, triggers, and profile all keep working.
+          <p className="typed border-b border-dashed border-ink-faint pb-2">
+            Room {roomCode}
           </p>
-          <ol className="flex flex-col gap-2 rounded-2xl bg-[#ece7dc]/60 p-4 text-sm leading-relaxed text-[#1f2c27]">
-            <li>
-              1. Create a project at{" "}
-              <span className="font-semibold">supabase.com</span> (free tier is
-              plenty).
-            </li>
-            <li>
-              2. Paste <span className="font-semibold">supabase/schema.sql</span>{" "}
-              from this repo into the Supabase SQL Editor.
-            </li>
-            <li>
-              3. Add{" "}
-              <code className="rounded bg-[#fffefb] px-1.5 py-0.5 text-xs">
-                NEXT_PUBLIC_SUPABASE_URL
-              </code>{" "}
-              and{" "}
-              <code className="rounded bg-[#fffefb] px-1.5 py-0.5 text-xs">
-                NEXT_PUBLIC_SUPABASE_ANON_KEY
-              </code>{" "}
-              to your environment, then restart.
-            </li>
-          </ol>
-          <div className="flex flex-col gap-2.5">
-            <Link
-              href="/room/DEMO26"
-              className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#2f5d50] px-6 text-base font-semibold text-[#fffefb] shadow-sm transition-colors hover:bg-[#24493f]"
-            >
-              <Users size={18} aria-hidden="true" />
+          <h1 className="text-[2rem] leading-[1.05] text-ink">
+            Friend rooms aren&apos;t switched on here yet
+          </h1>
+          <p className="text-base leading-relaxed text-ink-soft">
+            Nothing is broken. Your solo rescues, triggers and profile all
+            work. Meanwhile, the demo room shows exactly how rooms feel, with
+            pretend friends.
+          </p>
+          <div className="flex flex-col gap-3">
+            <Link href="/room/DEMO26" className="btn btn-primary w-full">
               Explore the Judge Demo Sandbox
             </Link>
-            <Link
-              href="/"
-              className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#ece7dc] px-6 text-sm font-semibold text-[#1f2c27] transition-colors hover:bg-[#e4ddcf]"
-            >
-              <ChevronLeft size={16} aria-hidden="true" />
-              Back to Solo Rescue
+            <Link href="/" className="btn w-full">
+              Back to solo rescue
             </Link>
           </div>
+          <details className="sheet px-4 py-3 text-sm text-ink">
+            <summary className="cursor-pointer font-bold">
+              For whoever runs this app
+            </summary>
+            <ol className="mt-2 flex list-decimal flex-col gap-1.5 pl-5 leading-relaxed text-ink-soft">
+              <li>
+                Create a free project at{" "}
+                <span className="font-bold text-ink">supabase.com</span>.
+              </li>
+              <li>
+                Run <span className="font-mono text-ink">supabase/schema.sql</span>{" "}
+                in its SQL Editor.
+              </li>
+              <li>
+                Set{" "}
+                <code className="font-mono text-xs text-ink">
+                  NEXT_PUBLIC_SUPABASE_URL
+                </code>{" "}
+                and{" "}
+                <code className="font-mono text-xs text-ink">
+                  NEXT_PUBLIC_SUPABASE_ANON_KEY
+                </code>
+                , then restart.
+              </li>
+            </ol>
+          </details>
         </section>
         <BottomNav />
       </main>
@@ -298,23 +287,25 @@ export default function FriendRoomView({ roomCode }: FriendRoomViewProps) {
 
   if (notFound) {
     return (
-      <main className="flex flex-col gap-6">
+      <main className="flex flex-col gap-7">
         <section
           aria-label="Room not found"
-          className="flex flex-col gap-4 rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-5 text-center shadow-sm"
+          className="flex flex-col gap-4 pt-2"
         >
-          <h1 className="font-display text-2xl font-semibold text-[#1f2c27]">
-            Hmm — no room with that code
-          </h1>
-          <p className="text-sm leading-relaxed text-[#576660]">
-            Room codes are 4–8 letters and numbers. Ask your friend to re-share
-            their code, or start a fresh room yourself.
+          <p className="typed border-b border-dashed border-ink-faint pb-2">
+            Room {roomCode}
           </p>
-          <Link
-            href="/room"
-            className="mx-auto flex min-h-12 w-fit items-center justify-center gap-2 rounded-full bg-[#2f5d50] px-6 text-base font-semibold text-[#fffefb] shadow-sm transition-colors hover:bg-[#24493f]"
-          >
-            <Users size={18} aria-hidden="true" />
+          <h1 className="text-[2rem] leading-[1.05] text-ink">
+            Hmm, no room with that code
+          </h1>
+          <p className="note -rotate-1 text-lg">
+            maybe a typo? O and 0 look alike.
+          </p>
+          <p className="text-base leading-relaxed text-ink-soft">
+            Ask your friend to send the code again, or start a fresh room
+            yourself.
+          </p>
+          <Link href="/room" className="btn btn-primary w-full">
             Create or join a room
           </Link>
         </section>
@@ -328,7 +319,7 @@ export default function FriendRoomView({ roomCode }: FriendRoomViewProps) {
       <main className="flex flex-col gap-4 pt-2">
         <SprintTimer
           taskLabel="Sprint together (5:00)"
-          microStep="Your own tiny step — ugly counts as done"
+          microStep="Your own tiny step. Ugly counts as done."
           initialMinutes={5}
           emotion="bored"
           hasProfile={hasProfile}
@@ -356,6 +347,7 @@ export default function FriendRoomView({ roomCode }: FriendRoomViewProps) {
             setMode("room");
             setMySprintId(null);
           }}
+          doneLabel="Back to the room"
         />
       </main>
     );
@@ -364,222 +356,122 @@ export default function FriendRoomView({ roomCode }: FriendRoomViewProps) {
   // --- Resting room view -----------------------------------------------------------
 
   return (
-    <main className="flex flex-col gap-6">
+    <main className="flex flex-col gap-8">
       {toast ? (
-        <p
-          role="status"
-          aria-live="polite"
-          className="rounded-2xl border border-[#2f5d50]/30 bg-[#ece7dc] p-4 text-sm leading-relaxed text-[#1f2c27]"
-        >
-          <span className="font-semibold">{toast.from_nickname}</span>
-          {toast.to_nickname ? ` (to ${toast.to_nickname})` : ""} —{" "}
-          {toast.message}
-        </p>
+        <NudgeToast
+          from={toast.from_nickname}
+          to={toast.to_nickname}
+          message={toast.message}
+        />
       ) : null}
 
-      <header className="flex flex-col gap-2">
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-[#1f2c27]">
-          {snapshot ? snapshot.roomName : `Room ${roomCode}`}
-        </h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-[#ece7dc] px-3 py-1 text-xs font-semibold tracking-widest text-[#1f2c27]">
-            {roomCode}
+      <header className="flex flex-col gap-3 pt-2">
+        <p className="typed flex items-center justify-between border-b border-dashed border-ink-faint pb-2">
+          <span>
+            Room code{" "}
+            <span className="font-bold tracking-widest text-ink">{roomCode}</span>
           </span>
-          <button
-            type="button"
-            onClick={() => void copyInviteLink()}
-            className="flex min-h-12 items-center gap-1.5 rounded-full border border-[#1f2c27]/15 bg-[#fffefb] px-4 text-sm font-medium text-[#1f2c27] transition-colors hover:border-[#1f2c27]/30"
-          >
-            {copied ? (
-              <>
-                <Check size={14} aria-hidden="true" /> Invite link copied
-              </>
-            ) : (
-              <>
-                <Copy size={14} aria-hidden="true" /> Copy invite link
-              </>
-            )}
-          </button>
           {left ? (
-            <button
-              type="button"
-              onClick={rejoinRoom}
-              className="min-h-12 rounded-full bg-[#ece7dc] px-4 text-sm font-semibold text-[#2f5d50] transition-colors hover:bg-[#e4ddcf]"
-            >
+            <button type="button" onClick={rejoinRoom} className="link-pencil min-h-0">
               Rejoin room
             </button>
           ) : (
-            <button
-              type="button"
-              onClick={leaveRoom}
-              className="flex min-h-12 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-[#576660] transition-colors hover:text-[#1f2c27]"
-            >
-              <LogOut size={14} aria-hidden="true" />
+            <button type="button" onClick={leaveRoom} className="link-pencil min-h-0">
               Leave room
             </button>
           )}
-        </div>
+        </p>
+        <h1 className="text-[2.1rem] leading-[1.05] text-ink">
+          {snapshot ? snapshot.roomName : `Room ${roomCode}`}
+        </h1>
         {left ? (
-          <p className="text-xs text-[#576660]">
-            You left this room — solo rescues stay fully private again.
+          <p className="callout">
+            You left this room. Solo rescues stay fully private again.
           </p>
         ) : null}
+        <button
+          type="button"
+          onClick={() => void copyInviteLink()}
+          className="btn btn-sm w-fit"
+        >
+          {copied ? "Invite link copied ✓" : "Copy invite link"}
+        </button>
       </header>
 
       {nickname === null ? (
-        <section
-          aria-label="Set your nickname"
-          className="flex flex-col gap-3 rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 shadow-sm"
-        >
-          <p className="text-sm leading-relaxed text-[#576660]">
-            What should the room call you? A nickname is all we ever ask for —
-            no email, no password.
-          </p>
-          <form
-            className="flex flex-col gap-2.5 sm:flex-row"
-            onSubmit={(event) => {
-              event.preventDefault();
-              saveNicknameAndJoin();
-            }}
-          >
-            <input
-              id="room-nickname"
-              name="room-nickname"
-              type="text"
+        <section aria-label="Set your nickname" className="flex flex-col gap-2">
+          <p className="note text-lg">First, what should the room call you?</p>
+          <div className="mx-auto w-full max-w-[17rem] -rotate-1">
+            <NameTag
+              inputId="room-nickname"
               value={nicknameDraft}
-              maxLength={30}
-              placeholder="e.g. Aiman"
-              autoComplete="off"
-              onChange={(event) => setNicknameDraft(event.target.value)}
-              className="min-h-12 w-full rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 text-base text-[#1f2c27] placeholder:text-[#576660]/60 focus:border-[#2f5d50] focus:outline-none"
+              onChange={setNicknameDraft}
+              onSubmit={saveNicknameAndJoin}
+              submitDisabled={nicknameDraft.trim() === ""}
+              submitLabel={`Join as ${nicknameDraft.trim() || "…"}`}
             />
-            <button
-              type="submit"
-              disabled={nicknameDraft.trim() === ""}
-              className="min-h-12 rounded-full bg-[#2f5d50] px-6 text-sm font-semibold text-[#fffefb] shadow-sm transition-colors hover:bg-[#24493f] disabled:cursor-not-allowed disabled:bg-[#ece7dc] disabled:text-[#576660]"
-            >
-              Join as {nicknameDraft.trim() || "…"}
-            </button>
-          </form>
+          </div>
+          <p className="text-center text-xs text-ink-soft">
+            A nickname is all we ever ask for. No email, no password.
+          </p>
         </section>
       ) : (
-        <p className="text-xs text-[#576660]">
+        <p className="-mt-4 text-sm text-ink-soft">
           You&apos;re in as{" "}
-          <span className="font-semibold text-[#1f2c27]">{nickname}</span>.
+          <span className="font-hand text-lg text-marker">{nickname}</span>
         </p>
       )}
 
       {!snapshot && loadError ? (
-        <p
-          role="alert"
-          className="rounded-2xl bg-[#ece7dc] p-3 text-sm leading-relaxed text-[#576660]"
-        >
+        <p role="alert" className="callout">
           {loadError}
         </p>
       ) : null}
 
       {recentNudges.length > 0 ? (
-        <section
-          aria-label="Recent nudges"
-          className="rounded-2xl border border-[#2f5d50]/25 bg-[#ece7dc]/60 p-4"
-        >
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#576660]">
-            Recent support (last 15m)
-          </p>
-          <ul className="mt-2 flex flex-col gap-1">
+        <section aria-label="Recent nudges" className="flex flex-col gap-1">
+          <p className="typed">Support in the last 15 minutes</p>
+          <ul className="flex flex-col gap-1">
             {recentNudges.slice(0, 2).map((nudge) => (
-              <li
-                key={nudge.id}
-                className="text-sm leading-relaxed text-[#1f2c27]"
-              >
-                <span className="font-semibold">
-                  {nudge.from_nickname}
-                </span>{" "}
-                — {nudge.message}
+              <li key={nudge.id} className="text-sm leading-relaxed text-ink-soft">
+                <span className="font-bold text-ink">{nudge.from_nickname}</span>
+                {": "}
+                <span className="font-hand text-base text-ink">{nudge.message}</span>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
 
-      <section
-        aria-label="Live sprinters"
-        className="flex flex-col gap-3 rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 shadow-sm"
-      >
-        <h2 className="flex items-center gap-2 text-sm font-semibold text-[#1f2c27]">
-          <Users size={16} className="text-[#2f5d50]" aria-hidden="true" />
-          Sprinting now
-        </h2>
-        {activeSprinters.length > 0 ? (
-          <ul className="flex flex-col gap-3">
-            {activeSprinters.map((sprint) => {
-              const remaining = computeRemainingSeconds(
-                sprint.started_at,
-                sprint.duration_sec,
-                nowMs,
-              );
-              return (
-                <li
-                  key={sprint.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl bg-[#ece7dc]/60 p-3"
-                >
-                  <div className="flex min-w-0 flex-col gap-0.5">
-                    <span className="truncate text-sm font-semibold text-[#1f2c27]">
-                      {sprint.nickname}
-                    </span>
-                    <span className="truncate text-xs text-[#576660]">
-                      {sprint.micro_step}
-                    </span>
-                  </div>
-                  <span
-                    role="timer"
-                    suppressHydrationWarning
-                    className="font-display text-lg font-semibold tabular-nums text-[#2f5d50]"
-                  >
-                    {formatCountdown(remaining)}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="text-sm leading-relaxed text-[#576660]">
-            Nobody sprinting right now. Start one and your friends will see it
-            live.
-          </p>
-        )}
-      </section>
-
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2">
         <button
           type="button"
           onClick={() => void startSprintTogether()}
-          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[#2f5d50] px-6 text-base font-semibold text-[#fffefb] shadow-md transition-colors hover:bg-[#24493f]"
+          className="btn btn-primary min-h-14 w-full text-lg"
         >
-          <Timer size={20} aria-hidden="true" />
           Sprint Together (5:00)
         </button>
-        <p className="text-center text-xs text-[#576660]">
-          Your own fresh 5:00 timer, side by side with whoever is already
-          going.
+        <p className="text-center text-sm text-ink-soft">
+          Your own fresh 5:00 timer, beside whoever is already going.
         </p>
       </div>
 
-      <section
-        aria-label="Gentle nudges"
-        className="flex flex-col gap-3 rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 shadow-sm"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-[#1f2c27]">
-            <Heart size={16} className="text-[#2f5d50]" aria-hidden="true" />
-            Gentle Nudge
-          </h2>
-          <label className="flex items-center gap-2 text-xs text-[#576660]">
-            To:
+      <SprintersCard
+        sprints={activeSprinters}
+        nowMs={nowMs}
+        emptyText="Nobody's sprinting yet. Go first, they'll see you live."
+      />
+
+      <NudgeChips
+        messages={PRESET_NUDGES}
+        onSend={(message) => void sendPresetNudge(message)}
+        extra={
+          <label className="flex items-center gap-2 text-sm text-ink-soft">
+            To
             <select
               value={nudgeRecipient}
               onChange={(event) => setNudgeRecipient(event.target.value)}
-              className="min-h-12 rounded-full border border-[#1f2c27]/15 bg-[#fffefb] px-3 text-xs font-medium text-[#1f2c27] focus:border-[#2f5d50] focus:outline-none"
+              className="field min-h-11 w-auto pr-2 text-sm"
             >
               <option value="everyone">Everyone</option>
               {activeSprinters.map((sprint) => (
@@ -589,61 +481,27 @@ export default function FriendRoomView({ roomCode }: FriendRoomViewProps) {
               ))}
             </select>
           </label>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {PRESET_NUDGES.map((message) => (
-            <button
-              key={message}
-              type="button"
-              onClick={() => void sendPresetNudge(message)}
-              className="min-h-12 rounded-full bg-[#ece7dc] px-4 text-sm font-medium text-[#1f2c27] transition-colors hover:bg-[#e4ddcf]"
-            >
-              {message}
-            </button>
-          ))}
-        </div>
-        {nudgeNotice ? (
-          <p className="text-xs leading-relaxed text-[#576660]">{nudgeNotice}</p>
-        ) : null}
-      </section>
-
-      <section
-        aria-label="Concrete wins feed"
-        className="flex flex-col gap-3 rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 shadow-sm"
+        }
       >
-        <h2 className="flex items-center gap-2 text-sm font-semibold text-[#1f2c27]">
-          <Trophy size={16} className="text-[#2f5d50]" aria-hidden="true" />
-          Concrete Wins
-        </h2>
-        {snapshot && snapshot.wins.length > 0 ? (
-          <ul className="flex flex-col gap-2">
-            {snapshot.wins.map((win) => (
-              <li key={win.id} className="text-sm text-[#1f2c27]">
-                <span className="font-medium">{win.nickname}</span>
-                <span className="block text-xs text-[#576660]">
-                  {win.concrete_note} · +{win.minutes_saved} scroll minutes
-                  reclaimed
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="flex items-center gap-2 text-sm leading-relaxed text-[#576660]">
-            {snapshot ? (
-              "No wins yet — the first tiny one sets the tone."
-            ) : (
-              <>
-                <Loader2
-                  size={14}
-                  className="animate-spin"
-                  aria-hidden="true"
-                />
-                Setting the room up…
-              </>
-            )}
-          </p>
-        )}
-      </section>
+        {nudgeNotice ? <p className="note text-base">{nudgeNotice}</p> : null}
+      </NudgeChips>
+
+      <WinsFeed
+        wins={snapshot?.wins ?? []}
+        emptyText={
+          snapshot ? (
+            "No wins yet. The first tiny one sets the tone."
+          ) : (
+            <span className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
+              />
+              Setting the room up…
+            </span>
+          )
+        }
+      />
 
       <BottomNav />
     </main>

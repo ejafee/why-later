@@ -2,15 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  Check,
-  ChevronLeft,
-  LifeBuoy,
-  Loader2,
-  RotateCcw,
-  Sparkles,
-  Trash2,
-} from "lucide-react";
 import { EMOTIONS } from "@/lib/emotions";
 import {
   clearProfile,
@@ -115,7 +106,7 @@ function isStarterRuleSaved(profile: AdaptiveProfile): boolean {
 }
 
 const ANALYZE_ERROR =
-  "That check-in did not go through. Nothing is lost — tap your tone again to retry.";
+  "That check-in did not go through. Nothing is lost, tap your tone again to retry.";
 
 /**
  * The optional 30-second, 3-tap adaptive check-in behind /profile.
@@ -260,144 +251,117 @@ export default function ProfileSurvey() {
     return (
       <section
         aria-label="Analyzing your answers"
-        className="flex flex-col items-center gap-4 pt-16 text-center"
+        className="flex flex-col items-center gap-5 pt-20 text-center"
       >
-        <Loader2
-          size={28}
-          className="animate-spin text-[#2f5d50]"
+        <span
           aria-hidden="true"
+          className="h-14 w-14 animate-spin rounded-full border-[3px] border-dashed border-ink [animation-duration:2.4s]"
         />
-        <h1 className="font-display text-2xl font-semibold text-[#1f2c27]">
+        <h1 className="text-[1.9rem] leading-tight text-ink">
           Reading your answers…
         </h1>
-        <p className="text-sm leading-relaxed text-[#576660]">
-          Taking a calm moment to tune Why Later? to you.
-        </p>
+        <p className="note text-lg">sharpening a pencil, one sec</p>
       </section>
     );
   }
 
   if (phase === "card" && profile) {
     const starter = profile.starterIntention;
+    const tuning = [
+      {
+        label: "Scroll breaker",
+        value:
+          profile.scrollBreakerSeconds === 10 ? "10s calm breath" : "5s snappy",
+      },
+      {
+        label: "Feeling ticked first",
+        value: emotionLabel(profile.defaultEmotion),
+      },
+      {
+        label: "Tone",
+        value: TONE_CARD_LABELS[profile.tone] ?? profile.tone,
+      },
+      {
+        label: "Micro-steps",
+        value: formatMicroStepStyle(profile.microStepStyle),
+      },
+    ];
     return (
-      <section
-        aria-label="Your adaptive profile"
-        className="flex flex-col gap-5"
-      >
-        <div className="flex flex-col gap-5 rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-5 shadow-sm">
-          <span className="inline-flex w-fit items-center gap-1 rounded-full bg-[#ece7dc] px-3 py-1 text-[11px] font-semibold text-[#576660]">
-            {source === "ilmu" ? (
-              <>
-                <Sparkles size={11} aria-hidden="true" /> ILMU AI
-              </>
-            ) : (
-              "Saved"
-            )}
-          </span>
-
-          <div>
-            <h1 className="font-display text-3xl font-semibold leading-tight text-[#1f2c27]">
-              {profile.archetype}
-            </h1>
-            <p className="mt-2 text-sm leading-relaxed text-[#576660]">
-              {profile.insight}
+      <section aria-label="Your adaptive profile" className="flex flex-col gap-7">
+        <article className="reveal sheet tape px-5 pb-6 pt-7">
+          <div className="flex items-start justify-between gap-3">
+            <p className="typed">Your scroll type</p>
+            <p className="typed">
+              {source === "ilmu" ? "read by ILMU AI" : "saved on this phone"}
             </p>
           </div>
+          <h1 className="mt-2 text-[2.1rem] leading-[1.05] text-ink">
+            <span className="hl">{profile.archetype}</span>
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-ink-soft">
+            {profile.insight}
+          </p>
 
-          <div className="flex flex-col gap-3 border-t border-[#1f2c27]/10 pt-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-[#576660]">
-              How Why Later? is tuned for you
-            </h2>
-            <ul className="flex flex-col gap-3">
-              <li className="flex flex-col gap-0.5">
-                <span className="text-xs font-medium text-[#576660]">
-                  Scroll Breaker
-                </span>
-                <span className="text-sm font-semibold text-[#1f2c27]">
-                  {profile.scrollBreakerSeconds === 10
-                    ? "10s calm breath"
-                    : "5s snappy"}
-                </span>
-              </li>
-              <li className="flex flex-col gap-0.5">
-                <span className="text-xs font-medium text-[#576660]">
-                  Default emotion highlight
-                </span>
-                <span className="text-sm font-semibold text-[#1f2c27]">
-                  {emotionLabel(profile.defaultEmotion)}
-                </span>
-              </li>
-              <li className="flex flex-col gap-0.5">
-                <span className="text-xs font-medium text-[#576660]">
-                  Preferred tone
-                </span>
-                <span className="text-sm font-semibold text-[#1f2c27]">
-                  {TONE_CARD_LABELS[profile.tone] ?? profile.tone}
-                </span>
-              </li>
-              <li className="flex flex-col gap-0.5">
-                <span className="text-xs font-medium text-[#576660]">
-                  Micro-step strategy
-                </span>
-                <span className="text-sm font-semibold text-[#1f2c27]">
-                  {formatMicroStepStyle(profile.microStepStyle)}
-                </span>
-              </li>
-            </ul>
-          </div>
+          <h2 className="note mt-6 text-lg">So the app now does this:</h2>
+          <dl className="mt-1 flex flex-col">
+            {tuning.map((row) => (
+              <div
+                key={row.label}
+                className="flex items-baseline gap-2 border-b border-rule py-2"
+              >
+                <dt className="text-sm text-ink-soft">{row.label}</dt>
+                <span
+                  aria-hidden="true"
+                  className="min-w-3 flex-1 translate-y-[-3px] border-b-2 border-dotted border-ink-faint"
+                />
+                <dd className="text-right text-sm font-bold text-ink">
+                  {row.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </article>
 
-          {starter ? (
-            <div className="flex flex-col gap-2.5 rounded-2xl bg-[#ece7dc]/60 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#576660]">
-                Starter When-Then
+        {starter ? (
+          <div className="reveal flex flex-col gap-3 rotate-[0.6deg] bg-hl/45 px-5 pb-5 pt-4 shadow-[2px_3px_0_rgb(27_35_64/0.15)]">
+            <p className="note text-lg">A When-Then card made for you:</p>
+            <p className="text-base leading-relaxed text-ink">
+              <span className="text-ink-soft">When </span>
+              <span className="font-bold">{starter.trigger}</span>
+              <span className="text-ink-soft">, I will </span>
+              {formatActionAfterIWill(starter.action)}
+            </p>
+            {starterAdded ? (
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                <span className="font-hand text-lg text-marker">
+                  <span aria-hidden="true">✓ </span>
+                  <span>Added!</span>
+                </span>
+                <Link href="/triggers" className="link-pencil min-h-0">
+                  See it in Triggers
+                </Link>
               </p>
-              <p className="text-sm leading-relaxed text-[#1f2c27]">
-                <span className="text-[#576660]">When </span>
-                {starter.trigger}
-                <span className="text-[#576660]">, I will </span>
-                {formatActionAfterIWill(starter.action)}
-              </p>
+            ) : (
               <button
                 type="button"
                 onClick={addStarterRule}
-                disabled={starterAdded}
-                className="flex min-h-12 w-fit items-center gap-2 rounded-full border border-[#2f5d50]/40 px-4 text-sm font-semibold text-[#2f5d50] transition-colors hover:border-[#2f5d50] disabled:cursor-default disabled:opacity-70"
+                className="btn btn-sm w-fit"
               >
-                {starterAdded ? (
-                  <>
-                    <Check size={15} aria-hidden="true" /> Added!
-                  </>
-                ) : (
-                  "Add starter rule to Triggers"
-                )}
+                Add starter rule to Triggers
               </button>
-            </div>
-          ) : null}
-        </div>
+            )}
+          </div>
+        ) : null}
 
-        <div className="flex flex-col gap-2.5">
-          <Link
-            href="/"
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#2f5d50] px-6 text-base font-semibold text-[#fffefb] shadow-sm transition-colors hover:bg-[#24493f]"
-          >
-            <LifeBuoy size={18} aria-hidden="true" />
-            Start a Rescue Now
+        <div className="flex flex-col items-center gap-2">
+          <Link href="/" className="btn btn-primary w-full text-base">
+            Start a rescue now
           </Link>
-          <div className="flex gap-2.5">
-            <button
-              type="button"
-              onClick={retake}
-              className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-[#1f2c27]/15 bg-[#fffefb] px-4 text-sm font-semibold text-[#1f2c27] transition-colors hover:border-[#1f2c27]/30"
-            >
-              <RotateCcw size={15} aria-hidden="true" />
-              Retake 3-tap check-in
+          <div className="flex flex-wrap justify-center gap-x-5">
+            <button type="button" onClick={retake} className="link-pencil">
+              Retake the 3 taps
             </button>
-            <button
-              type="button"
-              onClick={resetProfile}
-              className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#ece7dc] px-4 text-sm font-semibold text-[#576660] transition-colors hover:text-[#1f2c27]"
-            >
-              <Trash2 size={15} aria-hidden="true" />
+            <button type="button" onClick={resetProfile} className="link-pencil">
               Reset profile
             </button>
           </div>
@@ -407,130 +371,148 @@ export default function ProfileSurvey() {
   }
 
   // --- 3-tap survey -------------------------------------------------------------
-  const backToPreviousTap =
-    tap > 1 ? (
-      <button
-        type="button"
-        onClick={goBackOneTap}
-        className="flex min-h-12 w-fit items-center gap-1 text-sm font-medium text-[#576660] transition-colors hover:text-[#1f2c27]"
-      >
-        <ChevronLeft size={16} aria-hidden="true" />
-        Back
-      </button>
-    ) : null;
+  const question =
+    tap === 1
+      ? "Where do you lose time most?"
+      : tap === 2
+        ? "What usually stops you from starting?"
+        : "What tone actually moves you?";
 
-  // Retaking with a saved profile — offer a calm way out that keeps it.
-  const cancelRetakeButton =
-    phase === "survey" && profile ? (
-      <button
-        type="button"
-        onClick={cancelRetake}
-        className="mx-auto flex min-h-12 w-fit items-center rounded-full px-5 text-sm font-medium text-[#576660] transition-colors hover:text-[#1f2c27]"
-      >
-        Cancel — keep my saved profile
-      </button>
-    ) : null;
+  const rowClass =
+    "group flex w-full items-center gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-hl/25 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-pen";
+  const box = (
+    <span
+      aria-hidden="true"
+      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] border-2 border-ink bg-sheet font-hand text-lg leading-none text-marker [&>span]:opacity-0 group-hover:[&>span]:opacity-60"
+    >
+      <span>✓</span>
+    </span>
+  );
 
   return (
-    <section
-      aria-label="Adaptive profile survey"
-      className="flex flex-col gap-5"
-    >
-      <header className="flex flex-col gap-2 text-center">
-        <p
-          aria-live="polite"
-          className="text-xs font-semibold uppercase tracking-wide text-[#2f5d50]"
-        >
-          {tap} of 3
-        </p>
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-[#1f2c27]">
+    <section aria-label="Adaptive profile survey" className="flex flex-col gap-6">
+      <header className="flex flex-col gap-3 pt-1">
+        <div className="flex items-center justify-between border-b border-dashed border-ink-faint pb-2">
+          <p aria-live="polite" className="typed">
+            {tap} of 3
+          </p>
+          <span aria-hidden="true" className="flex gap-1.5">
+            {[1, 2, 3].map((n) => (
+              <span
+                key={n}
+                className={`h-2.5 w-6 rounded-[2px] border-[1.5px] border-ink ${
+                  n < tap ? "bg-ink" : n === tap ? "bg-hl" : "bg-sheet"
+                }`}
+              />
+            ))}
+          </span>
+        </div>
+        <h1 className="text-[2.1rem] leading-[1.05] text-ink">
           Personalize in 30 seconds
         </h1>
-        <p className="text-sm leading-relaxed text-[#576660]">
-          3 taps. No long forms, zero guilt — just how your brain actually
-          works.
+        <p className="text-sm leading-relaxed text-ink-soft">
+          Three taps about how your brain actually works. No essay, no
+          judging.
         </p>
-        {cancelRetakeButton}
       </header>
 
       {error ? (
-        <p
-          role="alert"
-          className="rounded-2xl bg-[#ece7dc] p-3 text-sm leading-relaxed text-[#576660]"
-        >
+        <p role="alert" className="callout">
           {error}
         </p>
       ) : null}
 
-      {backToPreviousTap}
+      {answers.trap ? (
+        <div className="flex flex-col gap-0.5 text-sm text-ink-soft">
+          <p>
+            <span className="typed">You lose time on </span>
+            <span className="font-hand text-base text-marker">
+              {answers.trap}
+            </span>
+          </p>
+          {answers.blocker ? (
+            <p>
+              <span className="typed">What stops you: </span>
+              <span className="font-hand text-base text-marker">
+                {answers.blocker}
+              </span>
+            </p>
+          ) : null}
+        </div>
+      ) : null}
 
-      {tap === 1 ? (
-        <div className="flex flex-col gap-2.5">
-          <h2 className="text-base font-semibold text-[#1f2c27]">
-            Where do you lose time most?
-          </h2>
-          <ul className="flex flex-col gap-2.5">
-            {TAP_1_OPTIONS.map((option) => (
-              <li key={option}>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setAnswers({ trap: option, blocker: null })
-                  }
-                  className="min-h-14 w-full rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 text-left text-base font-medium text-[#1f2c27] shadow-sm transition-colors hover:border-[#2f5d50]/50"
-                >
-                  {option}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : tap === 2 ? (
-        <div className="flex flex-col gap-2.5">
-          <h2 className="text-base font-semibold text-[#1f2c27]">
-            What usually stops you from starting?
-          </h2>
-          <ul className="flex flex-col gap-2.5">
-            {TAP_2_OPTIONS.map((option) => (
-              <li key={option}>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setAnswers({ trap: answers.trap, blocker: option })
-                  }
-                  className="min-h-14 w-full rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 text-left text-base font-medium text-[#1f2c27] shadow-sm transition-colors hover:border-[#2f5d50]/50"
-                >
-                  {option}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-2.5">
-          <h2 className="text-base font-semibold text-[#1f2c27]">
-            What tone actually moves you?
-          </h2>
-          <ul className="flex flex-col gap-2.5">
-            {TONE_OPTIONS.map((option) => (
-              <li key={option.value}>
-                <button
-                  type="button"
-                  onClick={() => void submitTone(option.value)}
-                  className="flex min-h-14 w-full flex-col gap-1 rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 text-left shadow-sm transition-colors hover:border-[#2f5d50]/50"
-                >
-                  <span className="text-base font-semibold text-[#1f2c27]">
-                    {option.label}
-                  </span>
-                  <span className="text-xs text-[#576660]">
-                    {option.hint}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <div key={tap} className="reveal flex flex-col gap-3">
+        <h2 className="text-[1.45rem] leading-tight text-ink">{question}</h2>
+        <ul className="sheet flex flex-col divide-y divide-rule">
+          {tap === 1
+            ? TAP_1_OPTIONS.map((option) => (
+                <li key={option}>
+                  <button
+                    type="button"
+                    onClick={() => setAnswers({ trap: option, blocker: null })}
+                    className={rowClass}
+                  >
+                    {box}
+                    <span className="text-base font-bold text-ink">{option}</span>
+                  </button>
+                </li>
+              ))
+            : tap === 2
+              ? TAP_2_OPTIONS.map((option) => (
+                  <li key={option}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setAnswers({ trap: answers.trap, blocker: option })
+                      }
+                      className={rowClass}
+                    >
+                      {box}
+                      <span className="text-base font-bold text-ink">
+                        {option}
+                      </span>
+                    </button>
+                  </li>
+                ))
+              : TONE_OPTIONS.map((option) => (
+                  <li key={option.value}>
+                    <button
+                      type="button"
+                      onClick={() => void submitTone(option.value)}
+                      className={rowClass}
+                    >
+                      {box}
+                      <span className="flex flex-col">
+                        <span className="text-base font-bold text-ink">
+                          {option.label}
+                        </span>
+                        <span className="text-sm text-ink-soft">
+                          {option.hint}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+        </ul>
+        {tap === 3 ? (
+          <p className="note text-base">
+            Picking a tone finishes it. You can retake anytime.
+          </p>
+        ) : null}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-5">
+        {tap > 1 ? (
+          <button type="button" onClick={goBackOneTap} className="link-pencil">
+            <span aria-hidden="true">←</span> Back
+          </button>
+        ) : null}
+        {profile ? (
+          <button type="button" onClick={cancelRetake} className="link-pencil">
+            Cancel, keep my saved profile
+          </button>
+        ) : null}
+      </div>
     </section>
   );
 }

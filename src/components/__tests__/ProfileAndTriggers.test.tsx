@@ -230,7 +230,7 @@ describe("TriggersManager — When-Then rule cards", () => {
 
     // 1-tap sprint link encodes the 5-minute action.
     const sprintLink = screen.getByRole("link", {
-      name: /Start 5-min sprint/,
+      name: /Start a rescue with this/,
     });
     expect(sprintLink).toHaveAttribute(
       "href",

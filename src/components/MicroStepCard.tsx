@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronLeft, Loader2, Sparkles, Zap } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import RescueProgress from "./RescueProgress";
+
 import { formatActionAfterIWill } from "@/lib/triggers";
 import type {
   AdaptiveProfile,
@@ -37,10 +38,10 @@ const STUDENT_PRESETS = [
 ] as const;
 
 const PLACEHOLDER =
-  "Type it out — English, BM, or Manglish pun boleh. What are you avoiding?";
+  "English, BM or Manglish pun boleh. Be honest, nobody else sees this.";
 
 const GENERIC_ERROR =
-  "Could not shrink that just now. Nothing is lost — try again in a moment.";
+  "Could not shrink that just now. Nothing is lost, try again in a moment.";
 
 /**
  * Step 3 — Micro-Step card.
@@ -64,6 +65,14 @@ export default function MicroStepCard({
   const [result, setResult] = useState<MicroStepResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const resultRef = useRef<HTMLElement>(null);
+
+  // The generated step lands below the fold on a phone: bring it up.
+  useEffect(() => {
+    if (!result) return;
+    resultRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  }, [result]);
 
   const trimmedTask = task.trim();
   const canSubmit = trimmedTask.length >= 1 && !loading;
@@ -115,31 +124,29 @@ export default function MicroStepCard({
   const estimatedMinutes = result?.estimatedMinutes ?? 5;
 
   return (
-    <section aria-label="Micro step" className="flex flex-col gap-5 pt-2">
-      <header className="flex flex-col gap-1">
-        <button
-          type="button"
-          onClick={onBack}
-          className="flex min-h-12 w-fit items-center gap-1 text-sm font-medium text-[#576660] transition-colors hover:text-[#1f2c27]"
-        >
-          <ChevronLeft size={16} aria-hidden="true" />
-          Back
+    <section aria-label="Micro step" className="flex flex-col gap-6 pt-1">
+      <RescueProgress step={3} />
+      <header className="flex flex-col gap-2">
+        <button type="button" onClick={onBack} className="link-pencil -mt-2 w-fit">
+          <span aria-hidden="true">←</span> Back
         </button>
-        <h2 className="font-display text-2xl font-semibold text-[#1f2c27]">
+        <h2 className="text-[1.9rem] leading-tight text-ink">
           Shrink it until it feels silly
         </h2>
-        <p className="text-sm leading-relaxed text-[#576660]">
-          Ugly, tiny, and doable in minutes beats impressive and untouched.
+        <p className="text-sm leading-relaxed text-ink-soft">
+          Ugly, tiny and done in minutes beats impressive and untouched.
         </p>
       </header>
 
       <div className="flex flex-col gap-2">
-        <label
-          htmlFor="microstep-task"
-          className="text-sm font-semibold text-[#1f2c27]"
-        >
-          What are you avoiding?
-        </label>
+        <div className="flex items-baseline justify-between">
+          <label htmlFor="microstep-task" className="font-bold text-ink">
+            What are you avoiding?
+          </label>
+          <span className="typed">
+            {task.length}/{TASK_MAX_CHARS}
+          </span>
+        </div>
         <textarea
           id="microstep-task"
           value={task}
@@ -147,24 +154,23 @@ export default function MicroStepCard({
           rows={3}
           placeholder={PLACEHOLDER}
           onChange={(event) => setTask(event.target.value)}
-          className="w-full resize-none rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 text-base leading-relaxed text-[#1f2c27] placeholder:text-[#576660]/60 focus:border-[#2f5d50] focus:outline-none"
+          className="field ruled resize-none py-0 text-base"
         />
-        <p className="text-right text-xs text-[#576660]">
-          {task.length}/{TASK_MAX_CHARS}
-        </p>
       </div>
 
       <div className="flex flex-col gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[#576660]">
-          Quick picks
-        </p>
+        <p className="note text-lg">or steal one of these:</p>
         <div className="flex flex-wrap gap-2">
           {STUDENT_PRESETS.map((preset) => (
             <button
               key={preset}
               type="button"
               onClick={() => setTask(preset)}
-              className="min-h-12 rounded-full border border-[#1f2c27]/10 bg-[#ece7dc] px-4 text-sm font-medium text-[#1f2c27] transition-colors hover:border-[#1f2c27]/25"
+              className={`min-h-11 rounded-[3px] border-[1.5px] border-dashed px-3 text-sm transition-colors ${
+                task === preset
+                  ? "border-ink bg-hl/50 text-ink"
+                  : "border-ink-faint bg-sheet text-ink hover:border-ink"
+              }`}
             >
               {preset}
             </button>
@@ -174,9 +180,7 @@ export default function MicroStepCard({
 
       {savedRules.length > 0 ? (
         <div className="flex flex-col gap-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#576660]">
-            Your When-Then cards
-          </p>
+          <p className="typed">Your When-Then cards</p>
           <div className="flex flex-col gap-2">
             {savedRules.map((rule) => {
               // Keep the composed sentence clean: "…, I will open the file",
@@ -187,12 +191,12 @@ export default function MicroStepCard({
                   key={rule.id}
                   type="button"
                   onClick={() => setTask(action)}
-                  className="min-h-12 rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] px-4 py-2 text-left text-sm leading-relaxed text-[#1f2c27] transition-colors hover:border-[#1f2c27]/25"
+                  className="sheet min-h-12 px-4 py-2.5 text-left text-sm leading-relaxed text-ink transition-transform hover:-translate-y-0.5"
                 >
-                  <span className="text-[#576660]">When </span>
+                  <span className="text-ink-soft">When </span>
                   {rule.trigger}
-                  <span className="text-[#576660]">, I will </span>
-                  {action}
+                  <span className="text-ink-soft">, I will </span>
+                  <span className="font-bold">{action}</span>
                 </button>
               );
             })}
@@ -204,89 +208,80 @@ export default function MicroStepCard({
         type="button"
         onClick={() => void fetchMicroStep(1)}
         disabled={!canSubmit}
-        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#2f5d50] px-6 text-base font-semibold text-[#fffefb] shadow-sm transition-colors hover:bg-[#24493f] disabled:cursor-not-allowed disabled:bg-[#ece7dc] disabled:text-[#576660]"
+        className={`btn w-full text-base ${result ? "" : "btn-primary"}`}
       >
         {loading ? (
-          <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-        ) : (
-          <Sparkles size={18} aria-hidden="true" />
-        )}
+          <span
+            aria-hidden="true"
+            className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+          />
+        ) : null}
         Shrink to 5-min step
       </button>
 
       {error ? (
-        <p role="alert" className="rounded-2xl bg-[#ece7dc] p-3 text-sm text-[#576660]">
+        <p role="alert" className="callout">
           {error}
         </p>
       ) : null}
 
       {result ? (
-        <div className="flex flex-col gap-4 rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#576660]">
-              Your {estimatedMinutes}-minute step
+        <article
+          ref={resultRef}
+          aria-label="Your micro step"
+          className="reveal sheet tape -rotate-[0.5deg] scroll-mt-6 px-5 pb-5 pt-6"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="typed">Your {estimatedMinutes}-minute step</p>
+            <p className="typed">
+              {result.source === "ilmu" ? "via ILMU AI" : "instant mode"}
             </p>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#ece7dc] px-2.5 py-1 text-[11px] font-semibold text-[#576660]">
-              {result.source === "ilmu" ? (
-                <>
-                  <Sparkles size={11} aria-hidden="true" /> ILMU AI
-                </>
-              ) : (
-                <>
-                  <Zap size={11} aria-hidden="true" /> Instant mode
-                </>
-              )}
-            </span>
           </div>
 
-          <p className="font-display text-xl font-semibold leading-snug text-[#1f2c27]">
-            {result.microStep}
+          <p className="mt-3 font-display text-2xl leading-snug text-ink">
+            <span className="hl">{result.microStep}</span>
           </p>
-          <p className="text-sm leading-relaxed text-[#576660]">
+          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
             {result.rationale}
           </p>
-          <p className="border-l-2 border-[#2f5d50]/30 pl-3 text-sm italic leading-relaxed text-[#1f2c27]">
-            {result.reframe}
-          </p>
+          <p className="note mt-4 text-lg">{result.reframe}</p>
 
           <button
             type="button"
             onClick={() => void fetchMicroStep(2)}
             disabled={loading}
-            className="min-h-12 w-full rounded-full border border-[#1f2c27]/15 bg-[#fffefb] px-4 text-sm font-semibold text-[#2f5d50] transition-colors hover:border-[#2f5d50]/50 disabled:opacity-50"
+            className="link-pencil mt-2"
           >
             Too big? Shrink more (2-min version)
           </button>
-        </div>
+        </article>
       ) : null}
 
       {joinedRoomCode ? (
-        <div className="flex flex-col gap-1.5 rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4">
+        <div className="flex flex-col gap-1">
           <button
             type="button"
             onClick={() => onToggleShare(!shareWithRoom)}
             aria-pressed={shareWithRoom}
-            className={`flex min-h-12 items-center justify-between gap-3 rounded-full px-4 text-sm font-semibold transition-colors ${
-              shareWithRoom
-                ? "bg-[#2f5d50] text-[#fffefb]"
-                : "bg-[#ece7dc] text-[#576660]"
-            }`}
+            className="flex min-h-12 items-center gap-3 text-left text-sm font-bold text-ink"
           >
+            <span
+              aria-hidden="true"
+              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] border-2 border-ink font-mono text-base leading-none ${
+                shareWithRoom ? "bg-ink text-sheet" : "bg-sheet"
+              }`}
+            >
+              {shareWithRoom ? "✓" : ""}
+            </span>
             <span>
               {shareWithRoom
                 ? `Share sprint with Room ${joinedRoomCode}`
                 : "Solo only"}
             </span>
-            <span
-              aria-hidden="true"
-              className={`h-2.5 w-2.5 rounded-full ${
-                shareWithRoom ? "bg-[#fffefb]" : "bg-[#576660]/40"
-              }`}
-            />
           </button>
-          <p className="text-xs leading-relaxed text-[#576660]">
-            Privacy: Steps 1–3 never leave your phone. Only this sprint timer
-            can be shared — and only when this is on.
+          <p className="pl-9 text-xs leading-relaxed text-ink-soft">
+            Steps 1 to 3 never leave your phone. Only the sprint timer can be
+            shared, and only while this is ticked.
           </p>
         </div>
       ) : null}
@@ -301,7 +296,7 @@ export default function MicroStepCard({
               estimatedMinutes: result.estimatedMinutes,
             })
           }
-          className="min-h-12 w-full rounded-full bg-[#2f5d50] px-6 text-base font-semibold text-[#fffefb] shadow-sm transition-colors hover:bg-[#24493f]"
+          className="btn btn-primary w-full text-base"
         >
           Start {estimatedMinutes}-min sprint
         </button>

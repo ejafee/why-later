@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, Pause, Play, Plus, Sparkles } from "lucide-react";
+import RescueProgress from "./RescueProgress";
 import { loadSoloWins } from "@/lib/storage";
 import type { EmotionId, SoloWinRecord } from "@/lib/types";
 
@@ -16,11 +16,15 @@ interface SprintTimerProps {
   onExtend: (addedSeconds: number) => void;
   onLogWin: (note: string, minutesSaved: number) => void;
   onDone: () => void;
+  /** Show the 4-step rescue progress strip (solo rescue flow only). */
+  inRescue?: boolean;
+  /** Leave mid-sprint without logging anything. Defaults to `onDone`. */
+  onStop?: () => void;
+  /** Label for the final button on the confirmed screen. */
+  doneLabel?: string;
+  /** Offer phone-hook / profile next steps after a win. */
+  suggestNext?: boolean;
 }
-
-const RING_SIZE = 200;
-const RING_RADIUS = 84;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 function formatClock(remainingMs: number): string {
   const totalSeconds = Math.max(0, Math.ceil(remainingMs / 1000));
@@ -49,6 +53,10 @@ export default function SprintTimer({
   onExtend,
   onLogWin,
   onDone,
+  inRescue = false,
+  onStop,
+  doneLabel = "Back to home",
+  suggestNext = true,
 }: SprintTimerProps) {
   const durationMs = initialMinutes * 60 * 1000;
   const [totalMs, setTotalMs] = useState(durationMs);
@@ -66,15 +74,34 @@ export default function SprintTimer({
       if (next <= 0) {
         setRunning(false);
         setView("celebrate");
+        // The screen says "phone face down": a buzz is how you find out.
+        navigator.vibrate?.([180, 90, 180]);
       }
     }, 250);
     return () => window.clearInterval(id);
   }, [running, view, endTimeMs]);
 
+  // Count down in the browser tab too, then put the title back.
+  const originalTitle = useRef<string | null>(null);
+  useEffect(() => {
+    if (originalTitle.current === null) originalTitle.current = document.title;
+    document.title =
+      view === "timer"
+        ? `${formatClock(remainingMs)} ${running ? "·" : "(paused) ·"} Why Later?`
+        : originalTitle.current;
+  }, [view, remainingMs, running]);
+  useEffect(() => {
+    return () => {
+      if (originalTitle.current !== null) document.title = originalTitle.current;
+    };
+  }, []);
+
   useEffect(() => {
     if (view === "confirmed") {
       setRecentWins(loadSoloWins().slice(0, 3));
     }
+    // Each sprint view is a new page of the notebook: start at the top.
+    window.scrollTo?.({ top: 0 });
   }, [view]);
 
   const pause = () => {
@@ -113,98 +140,97 @@ export default function SprintTimer({
 
   if (view === "timer") {
     const progress = totalMs > 0 ? Math.max(0, remainingMs) / totalMs : 0;
-    const dashOffset = RING_CIRCUMFERENCE * (1 - Math.min(1, progress));
+    const elapsedPct = (1 - Math.min(1, progress)) * 100;
+    const totalMinutes = Math.max(1, Math.round(totalMs / 60000));
 
     return (
-      <section aria-label="Sprint timer" className="flex flex-col gap-6 pt-4">
-        {sharedRoomCode ? (
-          <p className="mx-auto rounded-full bg-[#ece7dc] px-4 py-1.5 text-xs font-medium text-[#576660]">
-            Shared with Room {sharedRoomCode}
-          </p>
-        ) : null}
-
-        <div
-          className="relative mx-auto flex items-center justify-center"
-          style={{ width: RING_SIZE, height: RING_SIZE }}
+      <section aria-label="Sprint timer" className="flex flex-col gap-7 pt-1">
+        {inRescue ? <RescueProgress step={4} /> : null}
+        <p
+          className={`typed flex items-center justify-between ${
+            inRescue ? "-mt-4" : "border-b border-dashed border-ink-faint pb-2"
+          }`}
         >
-          <svg
-            width={RING_SIZE}
-            height={RING_SIZE}
-            viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
-            aria-hidden="true"
-            className="-rotate-90"
+          <span>{inRescue ? "" : "Room sprint"}</span>
+          <span>
+            {sharedRoomCode ? `Shared with Room ${sharedRoomCode}` : "Just you"}
+          </span>
+        </p>
+
+        <div className="flex flex-col items-center gap-1 pt-4">
+          <span
+            role="timer"
+            aria-live="off"
+            className={`font-mono text-[5.5rem] font-bold leading-none tracking-tight text-ink tabular-nums ${
+              running ? "" : "opacity-50"
+            }`}
           >
-            <circle
-              cx={RING_SIZE / 2}
-              cy={RING_SIZE / 2}
-              r={RING_RADIUS}
-              fill="none"
-              stroke="#ece7dc"
-              strokeWidth={12}
+            {formatClock(remainingMs)}
+          </span>
+          <span className="note text-lg">
+            {running ? "remaining. phone face down." : "paused"}
+          </span>
+        </div>
+
+        {/* A school ruler: one big tick per minute, red pencil fills it in */}
+        <div aria-hidden="true" className="flex flex-col gap-1">
+          <div
+            className="relative h-9 overflow-hidden rounded-[3px] border-[1.5px] border-ink bg-sheet"
+            style={{
+              backgroundImage: `repeating-linear-gradient(to right, var(--color-ink) 0 1.5px, transparent 1.5px calc(100% / ${totalMinutes})), repeating-linear-gradient(to right, var(--color-ink-faint) 0 1px, transparent 1px calc(100% / ${totalMinutes * 4}))`,
+              backgroundSize: "100% 55%, 100% 30%",
+              backgroundRepeat: "no-repeat",
+            }}
+          >
+            <div
+              className="absolute inset-y-0 left-0 bg-marker/80 mix-blend-multiply"
+              style={{
+                width: `${elapsedPct}%`,
+                transition: "width 300ms linear",
+              }}
             />
-            <circle
-              cx={RING_SIZE / 2}
-              cy={RING_SIZE / 2}
-              r={RING_RADIUS}
-              fill="none"
-              stroke="#2f5d50"
-              strokeWidth={12}
-              strokeLinecap="round"
-              strokeDasharray={RING_CIRCUMFERENCE}
-              strokeDashoffset={dashOffset}
-              style={{ transition: "stroke-dashoffset 300ms linear" }}
-            />
-          </svg>
-          <div className="absolute flex flex-col items-center">
-            <span
-              role="timer"
-              aria-live="off"
-              className="font-display text-4xl font-semibold text-[#1f2c27]"
-            >
-              {formatClock(remainingMs)}
-            </span>
-            <span className="text-xs font-medium text-[#576660]">remaining</span>
+          </div>
+          <div className="typed flex justify-between">
+            <span>0</span>
+            <span>{totalMinutes} min</span>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#576660]">
-            Avoiding
+        <article className="sheet tape px-5 pb-5 pt-6">
+          <p className="typed">Big task, parked for now</p>
+          <p className="mt-1 text-sm text-ink-soft">
+            {taskLabel}
           </p>
-          <p className="mt-1 text-sm text-[#1f2c27]">{taskLabel}</p>
-          <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-[#2f5d50]">
-            Do only this
+          <p className="note mt-4 text-lg">Do only this:</p>
+          <p className="mt-1 font-display text-2xl leading-snug text-ink">
+            <span className="hl">{microStep}</span>
           </p>
-          <p className="mt-1 font-display text-lg font-semibold leading-snug text-[#1f2c27]">
-            {microStep}
+          <p className="typed mt-4">
+            Feeling {emotion}. No perfection allowed in this window.
           </p>
-          <p className="mt-3 text-xs text-[#576660]">
-            Emotion: {emotion} — no perfection allowed in this window.
-          </p>
-        </div>
+        </article>
 
-        <div className="flex flex-col gap-2.5">
-          <button
-            type="button"
-            onClick={running ? pause : resume}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-[#1f2c27]/15 bg-[#fffefb] px-6 text-sm font-semibold text-[#1f2c27] transition-colors hover:border-[#1f2c27]/30"
-          >
-            {running ? (
-              <>
-                <Pause size={16} aria-hidden="true" /> Pause
-              </>
-            ) : (
-              <>
-                <Play size={16} aria-hidden="true" /> Resume
-              </>
-            )}
-          </button>
+        <div className="flex flex-col gap-3">
           <button
             type="button"
             onClick={finishEarly}
-            className="min-h-12 w-full rounded-full bg-[#2f5d50] px-6 text-base font-semibold text-[#fffefb] shadow-sm transition-colors hover:bg-[#24493f]"
+            className="btn btn-primary w-full text-base"
           >
             I finished early
+          </button>
+          <button
+            type="button"
+            onClick={running ? pause : resume}
+            className="btn w-full text-base"
+          >
+            {running ? "Pause" : "Resume"}
+          </button>
+          <button
+            type="button"
+            onClick={onStop ?? onDone}
+            className="link-pencil mx-auto"
+          >
+            Stop for now (nothing gets logged)
           </button>
         </div>
       </section>
@@ -215,32 +241,35 @@ export default function SprintTimer({
     return (
       <section
         aria-label="Sprint complete"
-        className="flex flex-col items-center gap-6 pt-8 text-center"
+        className="flex flex-col items-center gap-7 pt-10 text-center"
       >
-        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#2f5d50] text-[#fffefb]">
-          <Check size={30} aria-hidden="true" />
+        <span aria-hidden="true" className="stamp-in">
+          <span className="stamp h-36 w-36 text-xl leading-tight">
+            Showed
+            <br />
+            up
+          </span>
         </span>
-        <div>
-          <h2 className="font-display text-2xl font-semibold text-[#1f2c27]">
-            You showed up — that is the whole win.
+        <div className="flex flex-col gap-2">
+          <h2 className="text-[1.9rem] leading-tight text-ink">
+            You showed up. That is the whole win.
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#576660]">
-            The scroll lost this round. Momentum is yours now.
+          <p className="text-sm leading-relaxed text-ink-soft">
+            The scroll lost this round. Momentum is on your side now.
           </p>
         </div>
-        <div className="flex w-full flex-col gap-2.5">
+        <div className="flex w-full flex-col gap-3">
           <button
             type="button"
             onClick={() => extend(600)}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#2f5d50] px-6 text-base font-semibold text-[#fffefb] shadow-sm transition-colors hover:bg-[#24493f]"
+            className="btn btn-primary w-full text-base"
           >
-            <Plus size={18} aria-hidden="true" />
             Keep going (+10 min)
           </button>
           <button
             type="button"
             onClick={() => setView("logwin")}
-            className="min-h-12 w-full rounded-full border border-[#1f2c27]/15 bg-[#fffefb] px-6 text-base font-semibold text-[#2f5d50] transition-colors hover:border-[#2f5d50]/50"
+            className="btn w-full text-base"
           >
             Done! Log this micro-win
           </button>
@@ -251,16 +280,18 @@ export default function SprintTimer({
 
   if (view === "logwin") {
     return (
-      <section aria-label="Log your win" className="flex flex-col gap-5 pt-4">
-        <h2 className="font-display text-2xl font-semibold text-[#1f2c27]">
-          Log this micro-win
-        </h2>
-        <p className="text-sm leading-relaxed text-[#576660]">
-          Concrete beats abstract — what exists now that did not five minutes
-          ago?
-        </p>
+      <section aria-label="Log your win" className="flex flex-col gap-6 pt-1">
+        <header className="flex flex-col gap-2">
+          <p className="typed">Done list, new entry</p>
+          <h2 className="text-[1.9rem] leading-tight text-ink">
+            Log this micro-win
+          </h2>
+          <p className="text-sm leading-relaxed text-ink-soft">
+            Be concrete. What exists now that did not exist five minutes ago?
+          </p>
+        </header>
         <form
-          className="flex flex-col gap-4"
+          className="sheet flex flex-col gap-5 px-5 py-5"
           onSubmit={(event) => {
             event.preventDefault();
             const form = event.currentTarget;
@@ -286,10 +317,7 @@ export default function SprintTimer({
           }}
         >
           <div className="flex flex-col gap-2">
-            <label
-              htmlFor="win-note"
-              className="text-sm font-semibold text-[#1f2c27]"
-            >
+            <label htmlFor="win-note" className="font-bold text-ink">
               What did you actually do?
             </label>
             <input
@@ -298,30 +326,27 @@ export default function SprintTimer({
               type="text"
               maxLength={200}
               defaultValue={microStep}
-              className="min-h-12 w-full rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 text-base text-[#1f2c27] focus:border-[#2f5d50] focus:outline-none"
+              className="field min-h-12"
             />
           </div>
           <div className="flex flex-col gap-2">
-            <label
-              htmlFor="win-minutes"
-              className="text-sm font-semibold text-[#1f2c27]"
-            >
+            <label htmlFor="win-minutes" className="font-bold text-ink">
               Estimated scroll minutes saved
             </label>
-            <input
-              id="win-minutes"
-              name="win-minutes"
-              type="number"
-              min={0}
-              max={600}
-              defaultValue={15}
-              className="min-h-12 w-32 rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 text-base text-[#1f2c27] focus:border-[#2f5d50] focus:outline-none"
-            />
+            <div className="flex items-center gap-3">
+              <input
+                id="win-minutes"
+                name="win-minutes"
+                type="number"
+                min={0}
+                max={600}
+                defaultValue={15}
+                className="field min-h-12 w-28 font-mono text-lg"
+              />
+              <span className="note text-lg">min, roughly. guess is fine.</span>
+            </div>
           </div>
-          <button
-            type="submit"
-            className="min-h-12 w-full rounded-full bg-[#2f5d50] px-6 text-base font-semibold text-[#fffefb] shadow-sm transition-colors hover:bg-[#24493f]"
-          >
+          <button type="submit" className="btn btn-primary w-full text-base">
             Save this micro-win
           </button>
         </form>
@@ -332,48 +357,96 @@ export default function SprintTimer({
   return (
     <section
       aria-label="Win confirmed"
-      className="flex flex-col gap-5 pt-8 text-center"
+      className="flex flex-col gap-7 pt-8"
     >
-      <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#ece7dc] text-[#2f5d50]">
-        <Sparkles size={28} aria-hidden="true" />
-      </span>
-      <h2 className="font-display text-2xl font-semibold text-[#1f2c27]">
-        Micro-win logged. It counts.
-      </h2>
+      <div className="flex flex-col items-center gap-5 text-center">
+        <span aria-hidden="true" className="stamp-in">
+          <span className="stamp h-32 w-32 text-2xl">Logged</span>
+        </span>
+        <h2 className="text-[1.9rem] leading-tight text-ink">
+          Micro-win logged. It counts.
+        </h2>
+      </div>
 
       {recentWins.length > 0 ? (
-        <ul className="flex flex-col gap-2 text-left">
-          {recentWins.map((win) => (
-            <li
-              key={win.id}
-              className="rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-3 text-sm text-[#1f2c27]"
-            >
-              <span className="font-medium">{win.note}</span>
-              <span className="block text-xs text-[#576660]">
-                +{win.minutesSaved} scroll minutes reclaimed
-              </span>
-            </li>
-          ))}
-        </ul>
+        <div className="sheet tape -rotate-[0.6deg] px-4 pb-4 pt-5">
+          <p className="font-display text-lg text-ink">Done list</p>
+          <ul className="ruled mt-1">
+            {recentWins.map((win, index) => (
+              <li
+                key={win.id}
+                className="reveal flex items-baseline gap-2 text-sm"
+                style={{ "--i": index + 3 } as React.CSSProperties}
+              >
+                <span aria-hidden="true" className="note text-lg">
+                  ✓
+                </span>
+                <span className="flex-1 text-ink">{win.note}</span>
+                <span className="typed whitespace-nowrap">
+                  +{win.minutesSaved} min
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : (
-        <p className="text-sm text-[#576660]">Your first win is on the board.</p>
+        <p className="note text-center text-lg">
+          Your first win is on the board.
+        </p>
       )}
 
-      {!hasProfile ? (
-        <Link
-          href="/profile"
-          className="mx-auto block w-fit rounded-full border border-[#2f5d50]/40 px-5 py-2.5 text-sm font-semibold text-[#2f5d50] transition-colors hover:border-[#2f5d50]"
-        >
-          Personalize my mode in 30s
-        </Link>
+      {suggestNext ? (
+        <nav aria-label="What next" className="flex flex-col gap-1">
+          <p className="note text-xl">What next?</p>
+          <ul className="flex flex-col">
+            <li className="border-b border-rule">
+              <Link
+                href="/triggers"
+                className="group flex min-h-14 items-center justify-between gap-3 py-2"
+              >
+                <span className="flex flex-col">
+                  <span className="font-bold text-ink group-hover:underline">
+                    Let your phone catch you next time
+                  </span>
+                  <span className="text-sm text-ink-soft">
+                    A 1-minute phone hook opens this when you tap TikTok.
+                  </span>
+                </span>
+                <span aria-hidden="true" className="font-mono text-ink-soft">
+                  →
+                </span>
+              </Link>
+            </li>
+            {!hasProfile ? (
+              <li className="border-b border-rule">
+                <Link
+                  href="/profile"
+                  className="group flex min-h-14 items-center justify-between gap-3 py-2"
+                >
+                  <span className="flex flex-col">
+                    <span className="font-bold text-ink group-hover:underline">
+                      Personalize my mode in 30s
+                    </span>
+                    <span className="text-sm text-ink-soft">
+                      3 taps, and every rescue fits you better.
+                    </span>
+                  </span>
+                  <span aria-hidden="true" className="font-mono text-ink-soft">
+                    →
+                  </span>
+                </Link>
+              </li>
+            ) : null}
+          </ul>
+        </nav>
       ) : null}
 
       <button
         type="button"
         onClick={onDone}
-        className="min-h-12 w-full rounded-full bg-[#2f5d50] px-6 text-base font-semibold text-[#fffefb] shadow-sm transition-colors hover:bg-[#24493f]"
+        className="btn btn-primary w-full text-base"
       >
-        Back to home
+        {doneLabel}
       </button>
     </section>
   );

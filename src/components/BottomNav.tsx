@@ -2,18 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, LifeBuoy, User, Users } from "lucide-react";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Rescue", icon: LifeBuoy },
-  { href: "/triggers", label: "Triggers", icon: Bell },
-  { href: "/room", label: "Room", icon: Users },
-  { href: "/profile", label: "Profile", icon: User },
+  { href: "/", label: "Rescue", tab: "01" },
+  { href: "/triggers", label: "Triggers", tab: "02" },
+  { href: "/room", label: "Room", tab: "03" },
+  { href: "/profile", label: "Profile", tab: "04" },
 ] as const;
 
 /**
- * Fixed mobile bottom navigation on a frosted warm-paper surface.
- * Hidden during an active rescue — only shown on resting views.
+ * Notebook index tabs pinned to the bottom of the page. The active tab is
+ * pulled up like the section you have open. Hidden during an active
+ * rescue — only shown on resting views.
  */
 export default function BottomNav() {
   const pathname = usePathname();
@@ -23,9 +23,14 @@ export default function BottomNav() {
       aria-label="Primary"
       className="fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="mx-auto w-full max-w-md px-4 pb-3">
-        <div className="flex items-center justify-between rounded-2xl border border-[#1f2c27]/10 bg-[#f6f3ec]/90 px-1.5 py-1 shadow-sm backdrop-blur-md">
-          {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+      {/* Paper strip behind the tabs so content never shows through gaps */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[calc(100%-6px)] border-t-[1.5px] border-ink bg-paper"
+      />
+      <div className="relative mx-auto w-full max-w-md px-3">
+        <div className="flex items-end gap-1.5">
+          {NAV_ITEMS.map(({ href, label, tab }) => {
             // Nested routes (e.g. /room/DEMO26) highlight their tab too.
             const active =
               href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -34,18 +39,27 @@ export default function BottomNav() {
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1 text-[11px] font-medium transition-colors ${
+                className={`relative flex min-h-12 flex-1 flex-col items-center justify-center rounded-t-md border-[1.5px] border-b-0 border-ink px-1 transition-[padding,background-color] duration-150 ${
                   active
-                    ? "text-[#2f5d50]"
-                    : "text-[#576660] hover:text-[#1f2c27]"
+                    ? "z-10 -mb-px bg-sheet pb-4 pt-2.5 text-ink"
+                    : "bg-paper pb-2 pt-1.5 text-ink-soft hover:bg-sheet hover:text-ink"
                 }`}
               >
-                <Icon
-                  size={20}
-                  strokeWidth={active ? 2.4 : 1.9}
+                <span
                   aria-hidden="true"
-                />
-                <span>{label}</span>
+                  className={`font-mono text-[10px] leading-none ${
+                    active ? "text-marker" : "text-ink-faint"
+                  }`}
+                >
+                  {tab}
+                </span>
+                <span
+                  className={`mt-1 text-[13px] leading-none ${
+                    active ? "font-bold" : ""
+                  }`}
+                >
+                  {label}
+                </span>
               </Link>
             );
           })}

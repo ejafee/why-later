@@ -2,7 +2,6 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Plus, Timer, Trash2 } from "lucide-react";
 import { loadRules, saveRules } from "@/lib/storage";
 import { formatActionAfterIWill } from "@/lib/triggers";
 import type { WhenThenRule } from "@/lib/types";
@@ -78,25 +77,74 @@ export default function TriggersManager() {
   }
 
   return (
-    <section aria-label="When-Then rules" className="flex flex-col gap-4">
+    <section
+      id="when-then"
+      aria-labelledby="when-then-title"
+      className="flex scroll-mt-6 flex-col gap-5"
+    >
       <header className="flex flex-col gap-1">
-        <h2 className="font-display text-2xl font-semibold text-[#1f2c27]">
-          When [trigger], I will [action]
+        <h2 id="when-then-title" className="section-title">
+          <span className="mr-1.5 font-display text-2xl text-marker">1</span>When-Then cards
         </h2>
-        <p className="text-sm leading-relaxed text-[#576660]">
-          Pre-decided cues boost follow-through by removing in-the-moment
-          negotiation.
-        </p>
-        <p className="text-xs text-[#576660]">
-          Implementation intentions — Gollwitzer & Sheeran, 2006
+        <p className="text-sm leading-relaxed text-ink-soft">
+          Decide now, while you&apos;re calm, what you&apos;ll do when the urge
+          hits. Then there&apos;s nothing to argue about later.
         </p>
       </header>
 
-      <form className="flex flex-col gap-3" onSubmit={handleSubmit}>
-        <div className="flex flex-col gap-2">
+      {rules.length > 0 ? (
+        <ul className="flex flex-col gap-3">
+          {rules.map((rule, index) => {
+            // Keep the composed sentence clean: "…, I will open the file",
+            // never "…, I will I open the file".
+            const action = formatActionAfterIWill(rule.action);
+            return (
+              <li
+                key={rule.id}
+                className="sheet flex flex-col gap-3 px-4 pb-3 pt-3.5"
+                style={{ rotate: `${index % 2 === 0 ? -0.4 : 0.4}deg` }}
+              >
+                <p className="text-base leading-relaxed text-ink">
+                  <span className="text-ink-soft">When </span>
+                  <span className="font-bold">{rule.trigger}</span>
+                  <span className="text-ink-soft">, I will </span>
+                  <span className="font-bold">{action}</span>
+                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <Link
+                    href={`/?task=${encodeURIComponent(action)}`}
+                    className="btn btn-sm"
+                  >
+                    Start a rescue with this
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => deleteRule(rule.id)}
+                    aria-label={`Delete rule: ${rule.trigger}`}
+                    className="flex min-h-11 min-w-11 items-center justify-center rounded-[3px] font-mono text-lg text-ink-soft transition-colors hover:bg-paper hover:text-ink"
+                  >
+                    <span aria-hidden="true">✕</span>
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="note -rotate-1 text-lg">
+          No cards yet. Steal an example below, or write your own.
+        </p>
+      )}
+
+      <form
+        className="sheet flex flex-col gap-2 px-4 pb-4 pt-3"
+        onSubmit={handleSubmit}
+      >
+        <p className="typed">Write a new card</p>
+        <div className="flex items-baseline gap-2">
           <label
             htmlFor="rule-trigger"
-            className="text-sm font-semibold text-[#1f2c27]"
+            className="shrink-0 font-display text-lg text-ink"
           >
             When…
           </label>
@@ -108,15 +156,16 @@ export default function TriggersManager() {
             maxLength={TRIGGER_MAX_CHARS}
             placeholder="I open TikTok in bed"
             onChange={(event) => setTriggerText(event.target.value)}
-            className="min-h-12 w-full rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 text-base text-[#1f2c27] placeholder:text-[#576660]/60 focus:border-[#2f5d50] focus:outline-none"
+            className="min-h-11 w-full border-b-2 border-ink bg-transparent px-1 text-base text-ink placeholder:text-ink-faint focus:border-pen focus:outline-none"
           />
         </div>
-        <div className="flex flex-col gap-2">
+        <div className="flex items-baseline gap-2">
           <label
             htmlFor="rule-action"
-            className="text-sm font-semibold text-[#1f2c27]"
+            className="shrink-0 font-display text-lg text-ink"
           >
-            I will… (5-minute action)
+            I will…
+            <span className="sr-only"> (5-minute action)</span>
           </label>
           <input
             id="rule-action"
@@ -124,26 +173,24 @@ export default function TriggersManager() {
             type="text"
             value={actionText}
             maxLength={ACTION_MAX_CHARS}
-            placeholder="Write 3 ugly bullets"
+            placeholder="write 3 ugly bullets"
             onChange={(event) => setActionText(event.target.value)}
-            className="min-h-12 w-full rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 text-base text-[#1f2c27] placeholder:text-[#576660]/60 focus:border-[#2f5d50] focus:outline-none"
+            className="min-h-11 w-full border-b-2 border-ink bg-transparent px-1 text-base text-ink placeholder:text-ink-faint focus:border-pen focus:outline-none"
           />
         </div>
+        <p className="note text-base">keep the action tiny: 5 minutes, max.</p>
         <button
           type="submit"
           disabled={!canAdd}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#2f5d50] px-6 text-base font-semibold text-[#fffefb] shadow-sm transition-colors hover:bg-[#24493f] disabled:cursor-not-allowed disabled:bg-[#ece7dc] disabled:text-[#576660]"
+          className="btn btn-primary mt-2 w-full text-base"
         >
-          <Plus size={16} aria-hidden="true" />
           Add When-Then rule
         </button>
       </form>
 
       <div className="flex flex-col gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[#576660]">
-          Quick tap examples
-        </p>
-        <div className="flex flex-wrap gap-2">
+        <p className="note text-lg">or steal one (tap to fill in):</p>
+        <div className="flex flex-col gap-2">
           {QUICK_EXAMPLES.map((example) => (
             <button
               key={example.trigger}
@@ -152,57 +199,18 @@ export default function TriggersManager() {
                 setTriggerText(example.trigger);
                 setActionText(example.action);
               }}
-              className="min-h-12 rounded-full bg-[#ece7dc] px-4 text-sm font-medium text-[#1f2c27] transition-colors hover:bg-[#e4ddcf]"
+              className="min-h-11 rounded-[3px] border-[1.5px] border-dashed border-ink-faint bg-sheet px-3 py-2 text-left text-sm text-ink transition-colors hover:border-ink"
             >
-              {example.trigger} → {example.action}
+              {`When ${example.trigger} → ${example.action}`}
             </button>
           ))}
         </div>
       </div>
 
-      {rules.length > 0 ? (
-        <ul className="flex flex-col gap-2.5">
-          {rules.map((rule) => {
-            // Keep the composed sentence clean: "…, I will open the file",
-            // never "…, I will I open the file".
-            const action = formatActionAfterIWill(rule.action);
-            return (
-              <li
-                key={rule.id}
-                className="flex flex-col gap-3 rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 shadow-sm"
-              >
-                <p className="text-sm leading-relaxed text-[#1f2c27]">
-                  <span className="text-[#576660]">When </span>
-                  <span className="font-semibold">{rule.trigger}</span>
-                  <span className="text-[#576660]">, I will </span>
-                  <span className="font-semibold">{action}</span>
-                </p>
-                <div className="flex items-center justify-between gap-2">
-                  <Link
-                    href={`/?task=${encodeURIComponent(action)}`}
-                    className="flex min-h-12 items-center gap-1.5 rounded-full border border-[#2f5d50]/40 px-4 text-sm font-semibold text-[#2f5d50] transition-colors hover:border-[#2f5d50]"
-                  >
-                    <Timer size={14} aria-hidden="true" />
-                    Start 5-min sprint
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => deleteRule(rule.id)}
-                    aria-label={`Delete rule: ${rule.trigger}`}
-                    className="flex min-h-12 min-w-12 items-center justify-center rounded-full text-[#576660] transition-colors hover:bg-[#ece7dc] hover:text-[#1f2c27]"
-                  >
-                    <Trash2 size={16} aria-hidden="true" />
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <p className="rounded-2xl border border-dashed border-[#1f2c27]/15 p-4 text-sm leading-relaxed text-[#576660]">
-          No When-Then cards yet — add your first above.
-        </p>
-      )}
+      <p className="typed">
+        Why this works: implementation intentions (Gollwitzer &amp; Sheeran,
+        2006).
+      </p>
     </section>
   );
 }

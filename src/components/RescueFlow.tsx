@@ -2,16 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Bell,
-  LifeBuoy,
-  Scale,
-  Sparkles,
-  Trophy,
-  User,
-  Users,
-} from "lucide-react";
 import BottomNav from "./BottomNav";
 import EmotionTriage from "./EmotionTriage";
 import MicroStepCard from "./MicroStepCard";
@@ -58,6 +48,8 @@ export interface RescueFlowProps {
    * straight back to its host view, e.g. `/room/DEMO26`).
    */
   onExit?: () => void;
+  /** Label for the final button when `onExit` hosts the flow. */
+  exitLabel?: string;
   onRoomSprintStart?: (payload: {
     emotion: EmotionId;
     taskLabel: string;
@@ -80,8 +72,25 @@ interface SprintState {
   minutes: number;
 }
 
-const SLOGAN =
-  '"You\'re not a procrastinator, you have a HABIT of procrastinating" — Mel Robbins';
+const QUOTE =
+  "You're not a procrastinator, you have a HABIT of procrastinating.";
+const QUOTE_AUTHOR = "Mel Robbins";
+
+/** The four pages of a rescue, shown to first-timers before they commit. */
+const HOW_IT_WORKS = [
+  { title: "Breathe", body: "A few seconds to switch autopilot off." },
+  { title: "Name it", body: "Tick how you actually feel. No wrong answer." },
+  { title: "Shrink it", body: "Your task, cut down to a silly 5-minute step." },
+  { title: "Sprint", body: "Do only that step. Then log the win." },
+] as const;
+
+function formatToday(): string {
+  return new Date().toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+}
 
 const TONE_LABELS: Record<TonePreference, string> = {
   calm: "Calm",
@@ -109,6 +118,7 @@ export default function RescueFlow({
   roomCodeOverride,
   persistSoloWin = true,
   onExit,
+  exitLabel,
   onRoomSprintStart,
   onRoomSprintComplete,
 }: RescueFlowProps) {
@@ -129,6 +139,11 @@ export default function RescueFlow({
   const [shareWithRoom, setShareWithRoom] = useState(true);
   const [sprint, setSprint] = useState<SprintState | null>(null);
   const [roomSprintId, setRoomSprintId] = useState<string | null>(null);
+
+  // Every step is a fresh page: don't open it half-scrolled.
+  useEffect(() => {
+    window.scrollTo?.({ top: 0 });
+  }, [step]);
 
   // Load private local data after mount (no hydration mismatch, no SSR reads).
   useEffect(() => {
@@ -152,6 +167,10 @@ export default function RescueFlow({
       return;
     }
     setStep("home");
+    // Drop ?rescue= / ?task= so a refresh on Home doesn't restart a rescue.
+    if (window.location.search) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
     setSoloWins(loadSoloWins());
   }, [onExit]);
 
@@ -360,6 +379,9 @@ export default function RescueFlow({
           void handleLogWin(note, minutesSaved);
         }}
         onDone={goHome}
+        inRescue
+        doneLabel={exitLabel}
+        suggestNext={!onExit}
       />
     );
   }
@@ -371,116 +393,199 @@ export default function RescueFlow({
     0,
   );
 
+
+  const isFirstVisit = loaded && soloWins.length === 0;
+
+  const contents = [
+    {
+      href: "/profile",
+      title: "Personalize in 30s",
+      hint: profile
+        ? "Retake it whenever your habits change."
+        : "3 taps, then every rescue fits you better.",
+    },
+    {
+      href: "/triggers",
+      title: "Phone Hooks",
+      hint: "Make TikTok open this app first. Takes a minute.",
+    },
+    {
+      href: joinedRoom ? `/room/${joinedRoom.code}` : "/room",
+      title: "Friend Room",
+      hint: joinedRoom
+        ? `You're in Room ${joinedRoom.code}. Jump back in.`
+        : "Sprint beside friends. Just a nickname, no login.",
+    },
+    {
+      href: "/room/DEMO26",
+      title: "Try Judge Demo",
+      hint: "Fake friends, real flow. Nothing gets saved.",
+    },
+  ];
+
   return (
-    <main className="flex flex-col gap-6">
-      <header className="flex flex-col gap-3 pt-4 text-center">
-        <h1 className="font-display text-4xl font-semibold tracking-tight text-[#1f2c27]">
-          Why Later?
-        </h1>
-        <p className="text-balance text-base leading-relaxed text-[#576660]">
-          {SLOGAN}
-        </p>
+    <main className="flex flex-col gap-8">
+      <header className="flex flex-col gap-4 pt-2">
+        <div
+          className="reveal typed flex items-center justify-between border-b border-dashed border-ink-faint pb-2"
+          style={{ "--i": 0 } as React.CSSProperties}
+        >
+          <span>Date: {loaded ? formatToday() : " "}</span>
+          <span>No. {String(soloWins.length + 1).padStart(3, "0")}</span>
+        </div>
+
+        <div className="reveal" style={{ "--i": 1 } as React.CSSProperties}>
+          <h1 className="relative w-fit text-[3.25rem] leading-[0.95] tracking-tight text-ink">
+            Why
+            <br />
+            Later?
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 220 18"
+              className="absolute -bottom-3 left-0 h-4 w-[105%] overflow-visible"
+            >
+              <path
+                d="M3 11 C 40 4, 80 15, 120 8 S 190 6, 216 10"
+                fill="none"
+                stroke="var(--color-marker)"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                strokeDasharray="240"
+                style={
+                  {
+                    "--len": 240,
+                    animation:
+                      "draw-line 700ms 350ms cubic-bezier(.6,0,.3,1) both",
+                  } as React.CSSProperties
+                }
+              />
+            </svg>
+          </h1>
+        </div>
+
+        <blockquote
+          className="reveal mt-2 flex flex-col gap-1"
+          style={{ "--i": 2 } as React.CSSProperties}
+        >
+          <p className="note -rotate-1 text-xl">{QUOTE}</p>
+          <footer className="typed">— {QUOTE_AUTHOR}</footer>
+        </blockquote>
       </header>
 
-      {loaded && profile ? (
-        <Link
-          href="/profile"
-          className="mx-auto flex w-fit items-center gap-1.5 rounded-full bg-[#ece7dc] px-4 py-2 text-xs font-medium text-[#576660] transition-colors hover:text-[#1f2c27]"
-        >
-          Tuned for: {profile.archetype} • {TONE_LABELS[profile.tone]}
-          <span aria-hidden="true">·</span>
-          <span className="underline">Adjust</span>
-        </Link>
-      ) : null}
-
-      <button
-        type="button"
-        onClick={() => setStep("breaker")}
-        className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[#2f5d50] px-6 text-lg font-semibold text-[#fffefb] shadow-md transition-colors hover:bg-[#24493f]"
+      <div
+        className="reveal flex flex-col gap-3"
+        style={{ "--i": 3 } as React.CSSProperties}
       >
-        <LifeBuoy size={22} aria-hidden="true" />
-        Rescue Me Now
-      </button>
-      <p className="text-center text-xs text-[#576660]">
-        One tap interrupts the scroll and gets your brain back.
-      </p>
-
-      <div className="grid grid-cols-1 gap-3">
-        <Link
-          href="/profile"
-          className="flex min-h-14 items-center justify-between rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 shadow-sm transition-colors hover:border-[#1f2c27]/25"
+        <button
+          type="button"
+          onClick={() => setStep("breaker")}
+          className="btn btn-primary min-h-16 w-full text-xl"
         >
-          <span className="flex items-center gap-3">
-            <User size={20} className="text-[#2f5d50]" aria-hidden="true" />
-            <span className="flex flex-col">
-              <span className="text-base font-semibold text-[#1f2c27]">
-                Personalize in 30s
-              </span>
-              <span className="text-xs text-[#576660]">
-                3 taps — your trap, your blocker, your tone
-              </span>
-            </span>
+          Rescue Me Now
+        </button>
+        <p className="flex items-start gap-2 text-sm text-ink-soft">
+          <span aria-hidden="true" className="note text-lg leading-none">
+            ↑
           </span>
-          <ArrowRight size={18} className="text-[#576660]" aria-hidden="true" />
-        </Link>
-        <Link
-          href="/room/DEMO26"
-          className="flex min-h-14 items-center justify-between rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 shadow-sm transition-colors hover:border-[#1f2c27]/25"
-        >
-          <span className="flex items-center gap-3">
-            <Scale size={20} className="text-[#2f5d50]" aria-hidden="true" />
-            <span className="flex flex-col">
-              <span className="text-base font-semibold text-[#1f2c27]">
-                Try Judge Demo
-              </span>
-              <span className="text-xs text-[#576660]">
-                Simulated room — no login, nothing real
-              </span>
-            </span>
-          </span>
-          <ArrowRight size={18} className="text-[#576660]" aria-hidden="true" />
-        </Link>
+          {isFirstVisit
+            ? "About a minute from scrolling to started. Here is the whole thing:"
+            : "One tap breaks the scroll and hands you one tiny next step."}
+        </p>
+        {isFirstVisit ? (
+          <ol aria-label="How a rescue works" className="grid grid-cols-2 gap-3 pt-1">
+            {HOW_IT_WORKS.map((panel, index) => (
+              <li
+                key={panel.title}
+                className="sheet px-3 pb-3 pt-2"
+                style={{ rotate: `${index % 2 === 0 ? -0.8 : 0.7}deg` }}
+              >
+                <p className="flex items-baseline gap-1.5">
+                  <span aria-hidden="true" className="font-display text-2xl leading-none text-marker">
+                    {index + 1}
+                  </span>
+                  <span className="font-display text-base text-ink">
+                    {panel.title}
+                  </span>
+                </p>
+                <p className="mt-1 text-[13px] leading-snug text-ink-soft">
+                  {panel.body}
+                </p>
+              </li>
+            ))}
+          </ol>
+        ) : null}
+        {loaded && profile ? (
+          <Link href="/profile" className="link-pencil w-fit">
+            Tuned for {profile.archetype}, {TONE_LABELS[profile.tone]} tone.
+            Adjust
+          </Link>
+        ) : null}
       </div>
 
-      <div className="flex gap-3">
-        <Link
-          href="/room"
-          className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#ece7dc] px-4 text-sm font-medium text-[#1f2c27] transition-colors hover:bg-[#e4ddcf]"
-        >
-          <Users size={16} aria-hidden="true" />
-          Friend Room
-        </Link>
-        <Link
-          href="/triggers"
-          className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#ece7dc] px-4 text-sm font-medium text-[#1f2c27] transition-colors hover:bg-[#e4ddcf]"
-        >
-          <Bell size={16} aria-hidden="true" />
-          Phone Hooks
-        </Link>
-      </div>
+      <nav
+        aria-label="Contents"
+        className="reveal flex flex-col"
+        style={{ "--i": 4 } as React.CSSProperties}
+      >
+        <h2 className="mb-1 text-xl text-ink">Contents</h2>
+        <ul className="flex flex-col">
+          {contents.map((item, index) => (
+            <li key={item.title} className="border-b border-rule">
+              <Link
+                href={item.href}
+                aria-label={item.title}
+                aria-describedby={`contents-hint-${index}`}
+                className="group flex min-h-14 flex-col justify-center py-2"
+              >
+                <span className="flex items-baseline gap-2">
+                  <span className="font-bold text-ink decoration-marker decoration-2 underline-offset-4 group-hover:underline">
+                    {item.title}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="min-w-4 flex-1 translate-y-[-3px] border-b-2 border-dotted border-ink-faint"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="font-mono text-ink-soft transition-transform group-hover:translate-x-1"
+                  >
+                    →
+                  </span>
+                </span>
+                <span
+                  id={`contents-hint-${index}`}
+                  className="text-sm text-ink-soft"
+                >
+                  {item.hint}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       {loaded && recentWins.length > 0 ? (
         <section
           aria-label="Recent wins"
-          className="flex flex-col gap-3 rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 shadow-sm"
+          className="reveal sheet tape mt-2 -rotate-[0.6deg] px-4 pb-4 pt-5"
+          style={{ "--i": 5 } as React.CSSProperties}
         >
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-[#1f2c27]">
-            <Trophy size={16} className="text-[#2f5d50]" aria-hidden="true" />
-            Recent wins
-          </h2>
-          <ul className="flex flex-col gap-2">
+          <h2 className="text-lg text-ink">Done list</h2>
+          <ul className="ruled mt-1">
             {recentWins.map((win) => (
-              <li key={win.id} className="text-sm text-[#1f2c27]">
-                <span className="font-medium">{win.note}</span>
-                <span className="block text-xs text-[#576660]">
-                  +{win.minutesSaved} scroll minutes reclaimed
+              <li key={win.id} className="flex items-baseline gap-2 text-sm">
+                <span aria-hidden="true" className="note text-lg">
+                  ✓
+                </span>
+                <span className="flex-1 text-ink">{win.note}</span>
+                <span className="typed whitespace-nowrap">
+                  +{win.minutesSaved} min
                 </span>
               </li>
             ))}
           </ul>
-          <p className="flex items-center gap-1.5 text-xs text-[#576660]">
-            <Sparkles size={12} aria-hidden="true" />
-            {totalMinutesReclaimed} minutes reclaimed from the scroll so far
+          <p className="note mt-3 text-right text-lg">
+            {totalMinutesReclaimed} minutes taken back from the scroll
           </p>
         </section>
       ) : null}

@@ -1,25 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  FlaskConical,
-  Heart,
-  LifeBuoy,
-  RotateCcw,
-  Trophy,
-  Users,
-  Zap,
-} from "lucide-react";
 import BottomNav from "./BottomNav";
 import RescueFlow from "./RescueFlow";
 import SprintTimer from "./SprintTimer";
+import { NudgeChips, NudgeToast, SprintersCard, WinsFeed } from "./RoomParts";
 import {
   DEMO_SANDBOX_CODE,
   createInitialDemoState,
   type DemoRoomState,
 } from "@/lib/demo-sandbox";
-import { PRESET_NUDGES, computeRemainingSeconds, formatCountdown } from "@/lib/rooms";
-import type { EmotionId, RoomSprint } from "@/lib/types";
+import { PRESET_NUDGES, computeRemainingSeconds } from "@/lib/rooms";
+import type { EmotionId } from "@/lib/types";
 
 /** The judge's own sandbox identity — clearly not a real user. */
 const JUDGE_NICKNAME = "You (Sandbox)";
@@ -205,16 +197,16 @@ export default function DemoRoomView() {
   if (mode === "rescue") {
     return (
       <main className="flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#1f2c27]/10 bg-[#ece7dc]/60 px-4 py-2.5">
-          <p className="text-xs font-medium text-[#576660]">
-            Demo rescue flow — everything below is simulated
+        <div className="flex items-center justify-between gap-3 border-b-2 border-dashed border-pen pb-1">
+          <p className="font-hand text-base text-pen">
+            Demo rescue. Everything here is pretend.
           </p>
           <button
             type="button"
             onClick={() => setMode("room")}
-            className="min-h-12 rounded-full px-4 text-sm font-semibold text-[#2f5d50] transition-colors hover:bg-[#ece7dc]"
+            className="link-pencil shrink-0"
           >
-            Back to demo room
+            Leave demo rescue
           </button>
         </div>
         <RescueFlow
@@ -224,6 +216,7 @@ export default function DemoRoomView() {
           onRoomSprintStart={handleDemoSprintStart}
           onRoomSprintComplete={handleDemoSprintComplete}
           onExit={() => setMode("room")}
+          exitLabel="Back to demo room"
         />
       </main>
     );
@@ -236,7 +229,7 @@ export default function DemoRoomView() {
       <main className="flex flex-col gap-4 pt-2">
         <SprintTimer
           taskLabel="Sprint together with the demo crew"
-          microStep="Your own tiny step — ugly counts as done"
+          microStep="Your own tiny step. Ugly counts as done."
           initialMinutes={5}
           emotion="bored"
           hasProfile={false}
@@ -246,6 +239,8 @@ export default function DemoRoomView() {
           }}
           onLogWin={(note, minutesSaved) => logInstantWin(note, minutesSaved)}
           onDone={() => setMode("room")}
+          doneLabel="Back to demo room"
+          suggestNext={false}
         />
       </main>
     );
@@ -254,178 +249,85 @@ export default function DemoRoomView() {
   // --- Resting sandbox room view -------------------------------------------------
 
   return (
-    <main className="flex flex-col gap-6">
-      {toast ? (
-        <p
-          role="status"
-          aria-live="polite"
-          className="rounded-2xl border border-[#2f5d50]/30 bg-[#ece7dc] p-4 text-sm leading-relaxed text-[#1f2c27]"
-        >
-          <span className="font-semibold">{toast.from}:</span> {toast.message}
-        </p>
-      ) : null}
+    <main className="flex flex-col gap-8">
+      {toast ? <NudgeToast from={toast.from} message={toast.message} /> : null}
 
       <section
         aria-label="Demo sandbox banner"
-        className="flex flex-col gap-2 rounded-2xl border border-[#2f5d50]/25 bg-[#fffefb] p-4 shadow-sm"
+        className="relative flex flex-col gap-1.5 border-2 border-dashed border-pen px-4 py-3 pr-24"
       >
-        <h1 className="flex items-center gap-2 font-display text-2xl font-semibold text-[#1f2c27]">
-          <FlaskConical size={20} className="text-[#2f5d50]" aria-hidden="true" />
+        <span
+          aria-hidden="true"
+          className="stamp absolute right-3 top-1/2 h-16 w-16 -translate-y-1/2 border-pen text-[10px] text-pen"
+        >
+          pretend
+        </span>
+        <h1 className="font-display text-lg leading-tight text-ink">
           Demo Sandbox (Simulated Data)
         </h1>
-        <p className="text-sm leading-relaxed text-[#576660]">
-          Every friend, sprint, and win here is simulated for evaluation. The
-          sandbox runs fully in your browser and is kept strictly separate
-          from real-user hackathon proof — zero database involved.
+        <p className="text-sm leading-snug text-ink-soft">
+          Every friend, sprint and win here is made up and stays in your
+          browser. Real users&apos; data never mixes in.
         </p>
       </section>
 
       <header className="flex flex-col gap-1">
-        <h2 className="font-display text-xl font-semibold text-[#1f2c27]">
+        <h2 className="text-[2rem] leading-[1.05] text-ink">
           {demoState.roomName}
         </h2>
-        <p className="flex items-center gap-2 text-sm text-[#576660]">
-          Room code:
-          <span className="rounded-full bg-[#ece7dc] px-3 py-1 text-xs font-semibold tracking-widest text-[#1f2c27]">
+        <p className="typed">
+          Room code{" "}
+          <span className="font-bold tracking-widest text-ink">
             {demoState.roomCode}
           </span>
         </p>
       </header>
 
-      <section
-        aria-label="Live sprinters"
-        className="flex flex-col gap-3 rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 shadow-sm"
-      >
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1f2c27]">
-          <Users size={16} className="text-[#2f5d50]" aria-hidden="true" />
-          Sprinting now
-        </h3>
-        {activeSprints.length > 0 ? (
-          <ul className="flex flex-col gap-3">
-            {activeSprints.map((sprint: RoomSprint) => {
-              const remaining = computeRemainingSeconds(
-                sprint.started_at,
-                sprint.duration_sec,
-                nowMs,
-              );
-              return (
-                <li
-                  key={sprint.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl bg-[#ece7dc]/60 p-3"
-                >
-                  <div className="flex min-w-0 flex-col gap-0.5">
-                    <span className="truncate text-sm font-semibold text-[#1f2c27]">
-                      {sprint.nickname}
-                    </span>
-                    <span className="truncate text-xs text-[#576660]">
-                      {sprint.micro_step}
-                    </span>
-                  </div>
-                  <span
-                    role="timer"
-                    suppressHydrationWarning
-                    className="font-display text-lg font-semibold tabular-nums text-[#2f5d50]"
-                  >
-                    {formatCountdown(remaining)}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="text-sm leading-relaxed text-[#576660]">
-            Nobody sprinting right now — start one below and watch it appear
-            live beside the sample friends.
-          </p>
-        )}
-      </section>
-
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-3">
         <button
           type="button"
           onClick={() => setMode("rescue")}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#2f5d50] px-6 text-base font-semibold text-[#fffefb] shadow-sm transition-colors hover:bg-[#24493f]"
+          className="btn btn-primary min-h-14 w-full text-lg"
         >
-          <LifeBuoy size={18} aria-hidden="true" />
           1-Tap Launch Demo Rescue Flow
         </button>
-        <p className="text-center text-xs text-[#576660]">
-          Full 5-4-3-2-1 Scroll Breaker → Emotion → Micro-Step → Sprint, all
-          inside the sandbox.
+        <p className="text-center text-sm text-ink-soft">
+          The full thing: breathe, name it, shrink it, sprint. About a minute.
         </p>
         <button
           type="button"
           onClick={() => setMode("sprint")}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-[#2f5d50]/40 px-6 text-sm font-semibold text-[#2f5d50] transition-colors hover:border-[#2f5d50]"
+          className="btn w-full"
         >
-          <Zap size={16} aria-hidden="true" />
           Instant 5-Min Sprint Together
-        </button>
-        <button
-          type="button"
-          onClick={resetDemo}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#ece7dc] px-6 text-sm font-semibold text-[#576660] transition-colors hover:text-[#1f2c27]"
-        >
-          <RotateCcw size={16} aria-hidden="true" />
-          Reset Demo
         </button>
       </div>
 
-      <section
-        aria-label="Gentle nudges"
-        className="flex flex-col gap-3 rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 shadow-sm"
-      >
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1f2c27]">
-          <Heart size={16} className="text-[#2f5d50]" aria-hidden="true" />
-          Gentle Nudge
-        </h3>
-        <div className="flex flex-wrap gap-2">
-          {PRESET_NUDGES.map((message) => (
-            <button
-              key={message}
-              type="button"
-              onClick={() => sendDemoNudge(message)}
-              className="min-h-12 rounded-full bg-[#ece7dc] px-4 text-sm font-medium text-[#1f2c27] transition-colors hover:bg-[#e4ddcf]"
-            >
-              {message}
-            </button>
-          ))}
-        </div>
+      <SprintersCard
+        sprints={activeSprints}
+        nowMs={nowMs}
+        emptyText="Nobody's sprinting. Start one and you'll pop up here."
+      />
+
+      <NudgeChips messages={PRESET_NUDGES} onSend={sendDemoNudge}>
         {demoState.nudges.length > 0 ? (
-          <ul className="flex flex-col gap-1.5 border-t border-[#1f2c27]/10 pt-3">
+          <ul className="flex flex-col gap-1 pt-1">
             {demoState.nudges.slice(0, 3).map((nudge) => (
-              <li key={nudge.id} className="text-xs leading-relaxed text-[#576660]">
-                <span className="font-semibold text-[#1f2c27]">
-                  {nudge.from_nickname}
-                </span>
-                {" — "}
-                {nudge.message}
+              <li key={nudge.id} className="text-sm leading-relaxed text-ink-soft">
+                <span className="font-bold text-ink">{nudge.from_nickname}</span>
+                {": "}
+                <span className="font-hand text-base">{nudge.message}</span>
               </li>
             ))}
           </ul>
         ) : null}
-      </section>
+      </NudgeChips>
 
-      <section
-        aria-label="Concrete wins feed"
-        className="flex flex-col gap-3 rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 shadow-sm"
-      >
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1f2c27]">
-          <Trophy size={16} className="text-[#2f5d50]" aria-hidden="true" />
-          Concrete Wins
-        </h3>
-        <ul className="flex flex-col gap-2">
-          {demoState.wins.map((win) => (
-            <li key={win.id} className="text-sm text-[#1f2c27]">
-              <span className="font-medium">{win.nickname}</span>
-              <span className="block text-xs text-[#576660]">
-                {win.concrete_note} · +{win.minutes_saved} scroll minutes
-                reclaimed
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <WinsFeed wins={demoState.wins} emptyText="No wins yet." />
+
+      <button type="button" onClick={resetDemo} className="link-pencil mx-auto">
+        Reset Demo
+      </button>
 
       <BottomNav />
     </main>

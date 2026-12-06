@@ -3,17 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Check,
-  Loader2,
-  LogOut,
-  Play,
-  Scale,
-  User,
-  Users,
-} from "lucide-react";
 import BottomNav from "./BottomNav";
+import { NameTag } from "./RoomParts";
 import { createRoom, normalizeRoomCode } from "@/lib/rooms";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import {
@@ -61,7 +52,7 @@ export default function RoomHub() {
     const normalized = normalizeRoomCode(joinCode);
     if (!normalized) {
       setJoinError(
-        "Room codes are 4–8 letters and numbers (no symbols). Try again?",
+        "Room codes are 4 to 8 letters and numbers, like JOM402. No symbols or spaces.",
       );
       return;
     }
@@ -89,105 +80,82 @@ export default function RoomHub() {
     setJoinedRoom(null);
   }, []);
 
+  const nicknameSaved = nickname !== null && nickname === nicknameDraft.trim();
+
   return (
-    <main className="flex flex-col gap-6">
-      <header className="flex flex-col gap-3 pt-4 text-center">
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-[#1f2c27]">
-          Friend Body-Double Rooms
+    <main className="flex flex-col gap-9">
+      <header className="flex flex-col gap-3 pt-2">
+        <p className="typed border-b border-dashed border-ink-faint pb-2">
+          Tab 03: rooms
+        </p>
+        <h1 className="text-[2.4rem] leading-[1.02] text-ink">
+          Study beside
+          <br />
+          your friends
         </h1>
-        <p className="text-sm leading-relaxed text-[#576660]">
-          Scroll less together. A shared 5-minute sprint with friends beats
-          willpower alone — no logins, no guilt.
+        <p className="text-sm leading-relaxed text-ink-soft">
+          Everyone runs their own 5-minute sprint, side by side. Seeing a
+          friend start makes starting easier. Just a nickname, no login.
         </p>
       </header>
-
-      {/* Nickname — the only identity we ever ask for. */}
-      <section
-        aria-label="Your display nickname"
-        className="flex flex-col gap-2 rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 shadow-sm"
-      >
-        <label
-          htmlFor="hub-nickname"
-          className="flex items-center gap-2 text-sm font-semibold text-[#1f2c27]"
-        >
-          <User size={16} className="text-[#2f5d50]" aria-hidden="true" />
-          Display nickname
-        </label>
-        <form
-          className="flex flex-col gap-2.5 sm:flex-row"
-          onSubmit={(event) => {
-            event.preventDefault();
-            saveNicknameDraft();
-          }}
-        >
-          <input
-            id="hub-nickname"
-            name="hub-nickname"
-            type="text"
-            value={nicknameDraft}
-            maxLength={30}
-            placeholder="e.g. Aiman"
-            autoComplete="off"
-            onChange={(event) => setNicknameDraft(event.target.value)}
-            className="min-h-12 w-full rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 text-base text-[#1f2c27] placeholder:text-[#576660]/60 focus:border-[#2f5d50] focus:outline-none"
-          />
-          <button
-            type="submit"
-            disabled={nicknameDraft.trim() === "" || nickname === nicknameDraft.trim()}
-            className="min-h-12 rounded-full bg-[#2f5d50] px-6 text-sm font-semibold text-[#fffefb] shadow-sm transition-colors hover:bg-[#24493f] disabled:cursor-not-allowed disabled:bg-[#ece7dc] disabled:text-[#576660]"
-          >
-            {nickname && nickname === nicknameDraft.trim() ? (
-              <>
-                <Check size={15} aria-hidden="true" className="inline" /> Saved
-              </>
-            ) : (
-              "Save nickname"
-            )}
-          </button>
-        </form>
-        <p className="text-xs text-[#576660]">
-          Stays on this device only — no email, no password, ever.
-        </p>
-      </section>
 
       {joinedRoom ? (
         <section
           aria-label="Resume current room"
-          className="flex items-center justify-between gap-3 rounded-2xl border border-[#2f5d50]/25 bg-[#ece7dc]/60 p-4"
+          className="tape relative flex flex-col gap-3 rotate-[0.6deg] bg-hl/50 px-5 pb-4 pt-5 shadow-[2px_3px_0_rgb(27_35_64/0.15)]"
         >
-          <Link
-            href={`/room/${joinedRoom.code}`}
-            className="flex min-h-12 flex-1 items-center gap-2 text-sm font-semibold text-[#1f2c27] transition-colors hover:text-[#2f5d50]"
-          >
-            <Play size={16} className="text-[#2f5d50]" aria-hidden="true" />
-            Resume Room {joinedRoom.code}
-          </Link>
-          <button
-            type="button"
-            onClick={leaveCurrentRoom}
-            className="flex min-h-12 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-[#576660] transition-colors hover:text-[#1f2c27]"
-          >
-            <LogOut size={14} aria-hidden="true" />
-            Leave
-          </button>
+          <p className="font-bold text-ink">
+            You&apos;re in Room{" "}
+            <span className="font-mono tracking-widest">{joinedRoom.code}</span>
+          </p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link
+              href={`/room/${joinedRoom.code}`}
+              className="btn btn-primary btn-sm"
+            >
+              Resume Room {joinedRoom.code}
+            </Link>
+            <button
+              type="button"
+              onClick={leaveCurrentRoom}
+              className="link-pencil"
+            >
+              Leave
+            </button>
+          </div>
         </section>
       ) : null}
 
+      {/* Nickname — the only identity we ever ask for. */}
+      <section aria-label="Your display nickname" className="flex flex-col gap-2">
+        <div className="mx-auto w-full max-w-[17rem] -rotate-1">
+          <NameTag
+            inputId="hub-nickname"
+            value={nicknameDraft}
+            onChange={setNicknameDraft}
+            onSubmit={saveNicknameDraft}
+            submitDisabled={nicknameDraft.trim() === "" || nicknameSaved}
+            submitLabel={nicknameSaved ? "Saved ✓" : "Save nickname"}
+          />
+        </div>
+        <p className="text-center text-xs text-ink-soft">
+          Stays on this phone. No email, no password, ever.
+        </p>
+      </section>
+
       {/* Join a room by code. */}
-      <section
-        aria-label="Join a room"
-        className="flex flex-col gap-2 rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 shadow-sm"
-      >
-        <h2 className="text-sm font-semibold text-[#1f2c27]">
-          Join a room with a code
-        </h2>
+      <section aria-label="Join a room" className="flex flex-col gap-2.5">
+        <h2 className="section-title">Got a code from a friend?</h2>
         <form
-          className="flex flex-col gap-2.5 sm:flex-row"
+          className="flex gap-2"
           onSubmit={(event) => {
             event.preventDefault();
             joinByCode();
           }}
         >
+          <label htmlFor="hub-join-code" className="sr-only">
+            Room code
+          </label>
           <input
             id="hub-join-code"
             name="hub-join-code"
@@ -195,103 +163,95 @@ export default function RoomHub() {
             value={joinCode}
             maxLength={10}
             autoCapitalize="characters"
-            placeholder="e.g. JOM402"
+            placeholder="JOM402"
             autoComplete="off"
             onChange={(event) => setJoinCode(event.target.value)}
-            className="min-h-12 w-full rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 text-base uppercase tracking-widest text-[#1f2c27] placeholder:normal-case placeholder:tracking-normal placeholder:text-[#576660]/60 focus:border-[#2f5d50] focus:outline-none"
+            className="field min-h-12 min-w-0 flex-1 font-mono text-lg uppercase tracking-[0.25em] placeholder:tracking-[0.25em]"
           />
           <button
             type="submit"
             disabled={joinCode.trim() === ""}
-            className="min-h-12 rounded-full bg-[#2f5d50] px-6 text-sm font-semibold text-[#fffefb] shadow-sm transition-colors hover:bg-[#24493f] disabled:cursor-not-allowed disabled:bg-[#ece7dc] disabled:text-[#576660]"
+            className="btn btn-primary shrink-0"
           >
             Join room
           </button>
         </form>
         {joinError ? (
-          <p role="alert" className="text-xs leading-relaxed text-[#576660]">
+          <p role="alert" className="callout">
             {joinError}
           </p>
         ) : null}
       </section>
 
       {/* Create a new room. */}
-      <section
-        aria-label="Create a new room"
-        className="flex flex-col gap-2 rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 shadow-sm"
-      >
-        <h2 className="text-sm font-semibold text-[#1f2c27]">
-          Create a new room
-        </h2>
+      <section aria-label="Create a new room" className="flex flex-col gap-2.5">
+        <h2 className="section-title">Or start your own room</h2>
         <form
-          className="flex flex-col gap-2.5 sm:flex-row"
+          className="flex flex-col gap-2"
           onSubmit={(event) => {
             event.preventDefault();
             void createNewRoom();
           }}
         >
+          <label htmlFor="hub-room-name" className="text-sm text-ink-soft">
+            Give it a name your friends will recognise
+          </label>
           <input
             id="hub-room-name"
             name="hub-room-name"
             type="text"
             value={roomName}
             maxLength={60}
-            placeholder="e.g. CS Assignment Night"
+            placeholder="CS assignment night"
             autoComplete="off"
             onChange={(event) => setRoomName(event.target.value)}
-            className="min-h-12 w-full rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 text-base text-[#1f2c27] placeholder:text-[#576660]/60 focus:border-[#2f5d50] focus:outline-none"
+            className="field min-h-12"
           />
           <button
             type="submit"
             disabled={roomName.trim() === "" || creating}
-            className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#2f5d50] px-6 text-sm font-semibold text-[#fffefb] shadow-sm transition-colors hover:bg-[#24493f] disabled:cursor-not-allowed disabled:bg-[#ece7dc] disabled:text-[#576660]"
+            className="btn w-full"
           >
             {creating ? (
-              <Loader2 size={15} className="animate-spin" aria-hidden="true" />
-            ) : (
-              <Users size={15} aria-hidden="true" />
-            )}
+              <span
+                aria-hidden="true"
+                className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+              />
+            ) : null}
             Create room
           </button>
         </form>
         {!configured ? (
-          <p className="rounded-2xl bg-[#ece7dc]/60 p-3 text-xs leading-relaxed text-[#576660]">
-            Creating real rooms needs a Supabase project (see{" "}
-            <span className="font-semibold">supabase/schema.sql</span>). Until
-            then, the simulated sandbox works instantly:{" "}
-            <Link
-              href="/room/DEMO26"
-              className="font-semibold text-[#2f5d50] underline"
-            >
-              open the Judge Demo Sandbox
-            </Link>
-            .
+          <p className="callout">
+            Real rooms aren&apos;t switched on in this copy of the app yet. The{" "}
+            <Link href="/room/DEMO26" className="font-bold underline">
+              demo room
+            </Link>{" "}
+            works right now with pretend friends.
           </p>
         ) : null}
         {createError ? (
-          <p role="alert" className="text-xs leading-relaxed text-[#576660]">
+          <p role="alert" className="callout">
             {createError}
           </p>
         ) : null}
       </section>
 
-      {/* Judge Demo Sandbox card. */}
       <Link
         href="/room/DEMO26"
-        className="flex min-h-14 items-center justify-between rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 shadow-sm transition-colors hover:border-[#1f2c27]/25"
+        className="group flex min-h-14 items-center justify-between gap-3 border-y border-rule py-2"
       >
-        <span className="flex items-center gap-3">
-          <Scale size={20} className="text-[#2f5d50]" aria-hidden="true" />
-          <span className="flex flex-col">
-            <span className="text-base font-semibold text-[#1f2c27]">
-              Judge Demo Sandbox
-            </span>
-            <span className="text-xs text-[#576660]">
-              Simulated sample room — zero database setup needed
-            </span>
+        <span className="flex flex-col">
+          <span className="font-bold text-ink group-hover:underline">
+            Judge Demo Sandbox
+          </span>
+          <span className="text-sm text-ink-soft">
+            Just looking? Pretend friends, real flow, nothing saved.
           </span>
         </span>
-        <ArrowRight size={18} className="text-[#576660]" aria-hidden="true" />
+        <span aria-hidden="true" className="font-mono text-ink-soft">
+          →
+        </span>
       </Link>
 
       <BottomNav />

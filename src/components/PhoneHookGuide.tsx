@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Check, Copy, Smartphone } from "lucide-react";
 import { buildRescueUrl, HOOK_APPS } from "@/lib/triggers";
 
 type Platform = "ios" | "android";
@@ -92,149 +91,144 @@ export default function PhoneHookGuide() {
 
   return (
     <section
-      aria-label="Phone hook guide"
-      className="flex flex-col gap-4"
+      id="phone-hook"
+      aria-labelledby="phone-hook-title"
+      className="flex scroll-mt-6 flex-col gap-5"
     >
       <header className="flex flex-col gap-1">
-        <h2 className="font-display text-2xl font-semibold text-[#1f2c27]">
-          Phone hook: auto-open the rescue
+        <h2 id="phone-hook-title" className="section-title">
+          <span className="mr-1.5 font-display text-2xl text-marker">2</span>Phone hook
         </h2>
-        <p className="text-sm leading-relaxed text-[#576660]">
-          Pick the app that traps you, then make your phone open Why Later?
-          the moment it is tapped.
+        <p className="text-sm leading-relaxed text-ink-soft">
+          Make your phone open Why Later? the moment you tap a scroll app. Set
+          it once, takes about a minute.
         </p>
       </header>
 
-      <div
-        className="flex flex-wrap gap-2"
-        role="group"
-        aria-label="Target app"
-      >
-        {HOOK_APPS.map((app) => (
-          <button
-            key={app.id}
-            type="button"
-            aria-pressed={selectedApp === app.id}
-            onClick={() => selectApp(app.id)}
-            className={`min-h-12 rounded-full px-4 text-sm font-semibold transition-colors ${
-              selectedApp === app.id
-                ? "bg-[#2f5d50] text-[#fffefb]"
-                : "bg-[#ece7dc] text-[#1f2c27] hover:bg-[#e4ddcf]"
-            }`}
-          >
-            {app.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="flex flex-col gap-2.5 rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 shadow-sm">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[#576660]">
-          Your Rescue URL
-        </p>
-        <code className="block overflow-x-auto whitespace-nowrap rounded-xl bg-[#ece7dc] px-3 py-2.5 text-sm font-medium text-[#1f2c27]">
-          {rescueUrl}
-        </code>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => void copyUrl()}
-            className="flex min-h-12 items-center gap-2 rounded-full bg-[#2f5d50] px-4 text-sm font-semibold text-[#fffefb] transition-colors hover:bg-[#24493f]"
-          >
-            {copied ? (
-              <Check size={15} aria-hidden="true" />
-            ) : (
-              <Copy size={15} aria-hidden="true" />
-            )}
-            {copied ? "Copied!" : "Copy Rescue URL"}
-          </button>
-          <Link
-            href={`/?rescue=${encodeURIComponent(selectedApp)}`}
-            className="flex min-h-12 items-center gap-1.5 rounded-full border border-[#1f2c27]/15 bg-[#fffefb] px-4 text-sm font-semibold text-[#1f2c27] transition-colors hover:border-[#1f2c27]/30"
-          >
-            Test this hook now
-          </Link>
-        </div>
-        {copied ? (
-          <p role="status" className="text-xs text-[#2f5d50]">
-            Copied! Paste it into your shortcut or routine.
+      <ol className="flex flex-col gap-6">
+        <li className="flex flex-col gap-2.5">
+          <p className="font-bold text-ink">
+            <span className="note mr-1.5 text-lg">a.</span>Which app gets you?
           </p>
-        ) : null}
-        {copyFailed ? (
-          <p role="status" className="text-xs leading-relaxed text-[#576660]">
-            Copy is not available here — long-press the URL above to copy it
-            manually.
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Target app">
+            {HOOK_APPS.map((app) => {
+              const selected = selectedApp === app.id;
+              return (
+                <button
+                  key={app.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => selectApp(app.id)}
+                  className={`min-h-11 rounded-[3px] border-[1.5px] px-3.5 text-sm transition-colors ${
+                    selected
+                      ? "border-ink bg-hl font-bold text-ink shadow-[2px_2px_0_var(--color-ink)]"
+                      : "border-dashed border-ink-faint bg-sheet text-ink hover:border-ink"
+                  }`}
+                >
+                  {app.label}
+                </button>
+              );
+            })}
+          </div>
+        </li>
+
+        <li className="flex flex-col gap-2.5">
+          <p className="font-bold text-ink">
+            <span className="note mr-1.5 text-lg">b.</span>Copy your rescue link
           </p>
-        ) : null}
-      </div>
-
-      <div className="flex flex-col gap-3">
-        <div
-          className="grid grid-cols-2 gap-2"
-          role="tablist"
-          aria-label="Phone platform guide"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={platform === "ios"}
-            onClick={() => setPlatform("ios")}
-            className={`min-h-12 rounded-full px-3 text-sm font-semibold transition-colors ${
-              platform === "ios"
-                ? "bg-[#2f5d50] text-[#fffefb]"
-                : "bg-[#ece7dc] text-[#1f2c27] hover:bg-[#e4ddcf]"
-            }`}
-          >
-            iPhone (iOS Shortcuts)
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={platform === "android"}
-            onClick={() => setPlatform("android")}
-            className={`min-h-12 rounded-full px-3 text-sm font-semibold transition-colors ${
-              platform === "android"
-                ? "bg-[#2f5d50] text-[#fffefb]"
-                : "bg-[#ece7dc] text-[#1f2c27] hover:bg-[#e4ddcf]"
-            }`}
-          >
-            Android (Modes & Routines)
-          </button>
-        </div>
-
-        <ol className="flex flex-col gap-2.5">
-          {GUIDE_STEPS[platform].map((step, index) => (
-            <li
-              key={step.title}
-              className="flex gap-3 rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-4 shadow-sm"
-            >
-              <span
-                aria-hidden="true"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#ece7dc] text-xs font-bold text-[#2f5d50]"
+          <div className="sheet flex flex-col gap-3 p-3">
+            <code className="block overflow-x-auto whitespace-nowrap border-b border-dashed border-ink-faint pb-2 font-mono text-sm text-ink">
+              {rescueUrl}
+            </code>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => void copyUrl()}
+                className="btn btn-primary btn-sm"
               >
-                {index + 1}
-              </span>
-              <span className="flex flex-col gap-1">
-                <span className="text-sm font-semibold text-[#1f2c27]">
-                  {step.title}
-                </span>
-                <span className="text-sm leading-relaxed text-[#576660]">
-                  {step.body}
-                </span>
-              </span>
-            </li>
-          ))}
-        </ol>
-      </div>
+                {copied ? "Copied!" : "Copy Rescue URL"}
+              </button>
+              <Link
+                href={`/?rescue=${encodeURIComponent(selectedApp)}`}
+                className="link-pencil"
+              >
+                Test this hook now
+              </Link>
+            </div>
+            {copied ? (
+              <p role="status" className="note text-base">
+                Got it. Now paste it into your phone (step c).
+              </p>
+            ) : null}
+            {copyFailed ? (
+              <p role="status" className="callout">
+                Copy isn&apos;t available here. Long-press the link above to
+                copy it by hand.
+              </p>
+            ) : null}
+          </div>
+        </li>
 
-      <p className="flex items-start gap-2 rounded-2xl bg-[#ece7dc]/60 p-3 text-xs leading-relaxed text-[#576660]">
-        <Smartphone
-          size={14}
-          className="mt-0.5 shrink-0 text-[#2f5d50]"
-          aria-hidden="true"
-        />
-        Tip: add Why Later? to your Home Screen (Share → Add to Home Screen
-        on iPhone; browser menu → Add to Home screen on Android) so rescues
-        open full-screen like a native app.
+        <li className="flex flex-col gap-2.5">
+          <p className="font-bold text-ink">
+            <span className="note mr-1.5 text-lg">c.</span>Paste it into your
+            phone
+          </p>
+          <div
+            className="flex gap-1.5 border-b-[1.5px] border-ink"
+            role="tablist"
+            aria-label="Phone platform guide"
+          >
+            {(
+              [
+                { id: "ios", label: "iPhone (iOS Shortcuts)" },
+                { id: "android", label: "Android (Modes & Routines)" },
+              ] as const
+            ).map((tab) => {
+              const active = platform === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setPlatform(tab.id)}
+                  className={`-mb-[1.5px] min-h-11 flex-1 rounded-t-md border-[1.5px] px-2 text-sm transition-colors ${
+                    active
+                      ? "border-ink border-b-sheet bg-sheet font-bold text-ink"
+                      : "border-transparent text-ink-soft hover:text-ink"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+          <ol className="sheet -mt-2.5 flex flex-col divide-y divide-rule rounded-t-none border-t-0">
+            {GUIDE_STEPS[platform].map((step, index) => (
+              <li key={step.title} className="flex gap-3 px-4 py-3">
+                <span
+                  aria-hidden="true"
+                  className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-marker font-display text-sm text-marker"
+                >
+                  {index + 1}
+                </span>
+                <span className="flex flex-col gap-0.5">
+                  <span className="text-sm font-bold text-ink">{step.title}</span>
+                  <span className="text-sm leading-relaxed text-ink-soft">
+                    {step.body}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </li>
+      </ol>
+
+      <p className="typed leading-relaxed">
+        Tip: add Why Later? to your Home Screen (Share → Add to Home Screen on
+        iPhone, browser menu → Add to Home screen on Android) so rescues open
+        full-screen like a real app.
       </p>
     </section>
   );

@@ -41,23 +41,25 @@ export default async function RoomCodePage({
 
   if (normalized === null) {
     return (
-      <main className="flex flex-col gap-6">
+      <main className="flex flex-col gap-7">
         <section
           aria-label="Invalid room code"
-          className="flex flex-col gap-4 rounded-2xl border border-[#1f2c27]/10 bg-[#fffefb] p-5 text-center shadow-sm"
+          className="flex flex-col gap-4 pt-2"
         >
-          <h1 className="font-display text-2xl font-semibold text-[#1f2c27]">
-            That room code does not look right
-          </h1>
-          <p className="text-sm leading-relaxed text-[#576660]">
-            Room codes are 4–8 letters and numbers, like{" "}
-            <span className="font-semibold">JOM402</span>. No symbols, no
-            spaces.
+          <p className="typed border-b border-dashed border-ink-faint pb-2">
+            Room code check
           </p>
-          <Link
-            href="/room"
-            className="mx-auto flex min-h-12 w-fit items-center justify-center gap-2 rounded-full bg-[#2f5d50] px-6 text-base font-semibold text-[#fffefb] shadow-sm transition-colors hover:bg-[#24493f]"
-          >
+          <h1 className="text-[2rem] leading-[1.05] text-ink">
+            That room code doesn&apos;t look right
+          </h1>
+          <p className="text-base leading-relaxed text-ink-soft">
+            Room codes are 4 to 8 letters and numbers, like{" "}
+            <span className="font-mono font-bold tracking-widest text-ink">
+              JOM402
+            </span>
+            . No symbols, no spaces.
+          </p>
+          <Link href="/room" className="btn btn-primary w-full">
             Back to Friend Rooms
           </Link>
         </section>

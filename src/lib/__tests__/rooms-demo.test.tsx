@@ -276,7 +276,7 @@ describe("DemoRoomView — 1-Tap Launch Demo Rescue Flow", () => {
     expect(await screen.findByText(/Micro-win logged/)).toBeInTheDocument();
 
     // Finishing returns cleanly to the demo room (no nested Home screen).
-    fireEvent.click(screen.getByRole("button", { name: /Back to home/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Back to demo room/ }));
     expect(
       await screen.findByText("Demo Sandbox (Simulated Data)"),
     ).toBeInTheDocument();

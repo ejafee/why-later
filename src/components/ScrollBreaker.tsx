@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Wind } from "lucide-react";
+import RescueProgress from "./RescueProgress";
 
 interface ScrollBreakerProps {
   seconds: 5 | 10;
@@ -11,7 +11,7 @@ interface ScrollBreakerProps {
 }
 
 const SUBTITLE =
-  "Autopilot interrupted. No guilt — let's get your brain back online.";
+  "Autopilot interrupted. Nobody is grading this, just breathe with the circle.";
 
 /** Friendly display names for common scroll apps. */
 const APP_LABELS: Record<string, string> = {
@@ -32,8 +32,8 @@ function appLabel(sourceApp: string): string {
   return sourceApp.trim().charAt(0).toUpperCase() + sourceApp.trim().slice(1);
 }
 
-const RING_SIZE = 176;
-const RING_RADIUS = 74;
+const RING_SIZE = 220;
+const RING_RADIUS = 100;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 /**
@@ -51,7 +51,14 @@ export default function ScrollBreaker({
 }: ScrollBreakerProps) {
   const [endTimeMs] = useState(() => Date.now() + seconds * 1000);
   const [remaining, setRemaining] = useState<number>(seconds);
+  const [mounted, setMounted] = useState(false);
   const completedRef = useRef(false);
+
+  useEffect(() => {
+    // Start the swell on the next frame so the first inhale animates.
+    const id = window.requestAnimationFrame(() => setMounted(true));
+    return () => window.cancelAnimationFrame(id);
+  }, []);
   const onCompleteRef = useRef(onComplete);
 
   useEffect(() => {
@@ -83,86 +90,98 @@ export default function ScrollBreaker({
 
   const progress = seconds > 0 ? remaining / seconds : 0;
   const dashOffset = RING_CIRCUMFERENCE * (1 - progress);
-  const breathCue =
-    remaining === 0
-      ? "Exhale..."
-      : remaining % 2 === 1
-        ? "Inhale slowly..."
-        : "Exhale...";
+  // One slow breath across the whole countdown: in for the first half,
+  // out for the second. The circle swells and settles with it.
+  const inhaling = remaining > seconds / 2;
+  const breathCue = inhaling ? "Breathe in…" : "…and slowly out.";
+  const halfBreathMs = (seconds / 2) * 1000;
 
   return (
     <section
       aria-label="Scroll breaker"
-      className="flex flex-col items-center gap-6 pt-6"
+      className="flex min-h-[calc(100dvh-4rem)] flex-col gap-6 pt-1"
     >
+      <RescueProgress step={1} />
+
       {sourceApp ? (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ece7dc] px-4 py-1.5 text-sm font-medium text-[#576660]">
-          <Wind size={14} aria-hidden="true" />
-          Caught a {appLabel(sourceApp)} scroll
-        </span>
+        <p className="reveal note -rotate-1 text-lg">
+          Caught a {appLabel(sourceApp)} scroll. Good catch.
+        </p>
       ) : null}
 
-      <div
-        className="relative flex items-center justify-center"
-        style={{ width: RING_SIZE, height: RING_SIZE }}
-      >
-        <svg
-          width={RING_SIZE}
-          height={RING_SIZE}
-          viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
-          aria-hidden="true"
-          className="-rotate-90"
+      <div className="flex flex-1 flex-col items-center justify-center gap-8">
+        <div
+          className="relative flex items-center justify-center"
+          style={{ width: RING_SIZE, height: RING_SIZE }}
         >
-          <circle
-            cx={RING_SIZE / 2}
-            cy={RING_SIZE / 2}
-            r={RING_RADIUS}
-            fill="none"
-            stroke="#ece7dc"
-            strokeWidth={10}
-          />
-          <circle
-            cx={RING_SIZE / 2}
-            cy={RING_SIZE / 2}
-            r={RING_RADIUS}
-            fill="none"
-            stroke="#2f5d50"
-            strokeWidth={10}
-            strokeLinecap="round"
-            strokeDasharray={RING_CIRCUMFERENCE}
-            strokeDashoffset={dashOffset}
-            style={{ transition: "stroke-dashoffset 300ms ease" }}
-          />
-        </svg>
-        <span className="absolute font-display text-5xl font-semibold text-[#1f2c27]">
-          {remaining}
-        </span>
+          {/* Pencil-drawn circle that erases itself as time runs out */}
+          <svg
+            width={RING_SIZE}
+            height={RING_SIZE}
+            viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{
+              transform: `rotate(-90deg) scale(${mounted ? (inhaling ? 1.05 : 0.88) : 0.88})`,
+              transition: `transform ${halfBreathMs}ms ease-in-out`,
+            }}
+          >
+            <circle
+              cx={RING_SIZE / 2}
+              cy={RING_SIZE / 2}
+              r={RING_RADIUS}
+              fill="var(--color-sheet)"
+              stroke="var(--color-rule)"
+              strokeWidth={1.5}
+              strokeDasharray="3 5"
+            />
+            <circle
+              cx={RING_SIZE / 2}
+              cy={RING_SIZE / 2}
+              r={RING_RADIUS}
+              fill="none"
+              stroke="var(--color-marker)"
+              strokeWidth={4}
+              strokeLinecap="round"
+              strokeDasharray={RING_CIRCUMFERENCE}
+              strokeDashoffset={dashOffset}
+              style={{ transition: "stroke-dashoffset 300ms ease" }}
+            />
+          </svg>
+          <span className="relative font-mono text-7xl font-bold text-ink">
+            {remaining}
+          </span>
+        </div>
+
+        <div className="flex flex-col items-center gap-3 text-center">
+          <p
+            key={breathCue}
+            className="reveal font-display text-3xl text-ink"
+            aria-live="polite"
+          >
+            {breathCue}
+          </p>
+          <p className="max-w-[17rem] text-sm leading-relaxed text-ink-soft">
+            {SUBTITLE}
+          </p>
+        </div>
       </div>
 
-      <div className="text-center">
-        <p className="text-base font-medium text-[#1f2c27]">{breathCue}</p>
-        <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-[#576660]">
-          {SUBTITLE}
-        </p>
-      </div>
-
-      <button
-        type="button"
-        onClick={handleContinue}
-        className="min-h-12 w-full rounded-full bg-[#2f5d50] px-6 text-base font-semibold text-[#fffefb] shadow-sm transition-colors hover:bg-[#24493f]"
-      >
-        I&apos;m ready — continue
-      </button>
-
-      {onCancel ? (
+      <div className="flex flex-col items-center gap-1">
         <button
           type="button"
-          onClick={onCancel}
-          className="min-h-12 px-6 text-sm font-medium text-[#576660] transition-colors hover:text-[#1f2c27]"
+          onClick={handleContinue}
+          className="btn btn-primary w-full text-base"
         >
-          Not now
+          I&apos;m ready — continue
         </button>
-      ) : null}
+
+        {onCancel ? (
+          <button type="button" onClick={onCancel} className="link-pencil">
+            Not now
+          </button>
+        ) : null}
+      </div>
     </section>
   );
 }

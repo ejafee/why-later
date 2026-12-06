@@ -1,20 +1,44 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import {
+  Atkinson_Hyperlegible,
+  Courier_Prime,
+  Kalam,
+  Young_Serif,
+} from "next/font/google";
 import "./globals.css";
 
 /**
  * Fonts are loaded ONLY here (server layout), so client components and
  * Vitest component tests never import `next/font/google`.
+ *
+ * Notebook set: Young Serif (headings), Atkinson Hyperlegible (body),
+ * Courier Prime (typewritten time + labels), Kalam (red-pen margin notes).
  */
-const fontSans = Plus_Jakarta_Sans({
+const fontBody = Atkinson_Hyperlegible({
   subsets: ["latin"],
-  variable: "--font-sans",
+  weight: ["400", "700"],
+  variable: "--nf-body",
   display: "swap",
 });
 
-const fontDisplay = Fraunces({
+const fontDisplay = Young_Serif({
   subsets: ["latin"],
-  variable: "--font-display",
+  weight: "400",
+  variable: "--nf-display",
+  display: "swap",
+});
+
+const fontMono = Courier_Prime({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--nf-mono",
+  display: "swap",
+});
+
+const fontHand = Kalam({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--nf-hand",
   display: "swap",
 });
 
@@ -36,7 +60,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f6f3ec",
+  themeColor: "#f3efe4",
   width: "device-width",
   initialScale: 1,
 };
@@ -48,7 +72,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${fontSans.variable} ${fontDisplay.variable}`}>
+      <body className={`${fontBody.variable} ${fontDisplay.variable} ${fontMono.variable} ${fontHand.variable}`}>
         <div className="app-shell">{children}</div>
       </body>
     </html>
