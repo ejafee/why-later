@@ -97,7 +97,7 @@ export default function PhoneHookGuide() {
     >
       <header className="flex flex-col gap-1">
         <h2 id="phone-hook-title" className="section-title">
-          <span className="mr-1.5 font-display text-2xl text-marker">2</span>Phone hook
+          <span className="mr-1.5 font-display text-2xl text-marker">1</span>Phone hook
         </h2>
         <p className="text-sm leading-relaxed text-ink-soft">
           Make your phone open Why Later? the moment you tap a scroll app. Set

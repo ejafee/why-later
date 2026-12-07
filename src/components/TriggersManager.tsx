@@ -84,7 +84,7 @@ export default function TriggersManager() {
     >
       <header className="flex flex-col gap-1">
         <h2 id="when-then-title" className="section-title">
-          <span className="mr-1.5 font-display text-2xl text-marker">1</span>When-Then cards
+          <span className="mr-1.5 font-display text-2xl text-marker">2</span>When-Then cards
         </h2>
         <p className="text-sm leading-relaxed text-ink-soft">
           Decide now, while you&apos;re calm, what you&apos;ll do when the urge

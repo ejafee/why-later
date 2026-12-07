@@ -103,6 +103,12 @@ export default function ScrollBreaker({
     >
       <RescueProgress step={1} />
 
+      {onCancel ? (
+        <button type="button" onClick={onCancel} className="btn-back">
+          <span aria-hidden="true">←</span> Exit
+        </button>
+      ) : null}
+
       {sourceApp ? (
         <p className="reveal note -rotate-1 text-lg">
           Caught a {appLabel(sourceApp)} scroll. Good catch.
@@ -175,12 +181,6 @@ export default function ScrollBreaker({
         >
           I&apos;m ready — continue
         </button>
-
-        {onCancel ? (
-          <button type="button" onClick={onCancel} className="link-pencil">
-            Not now
-          </button>
-        ) : null}
       </div>
     </section>
   );

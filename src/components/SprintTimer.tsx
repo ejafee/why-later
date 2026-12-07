@@ -401,7 +401,7 @@ export default function SprintTimer({
           <ul className="flex flex-col">
             <li className="border-b border-rule">
               <Link
-                href="/triggers"
+                href="/triggers#phone-hook"
                 className="group flex min-h-14 items-center justify-between gap-3 py-2"
               >
                 <span className="flex flex-col">

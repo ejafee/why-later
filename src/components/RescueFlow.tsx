@@ -405,7 +405,7 @@ export default function RescueFlow({
         : "3 taps, then every rescue fits you better.",
     },
     {
-      href: "/triggers",
+      href: "/triggers#phone-hook",
       title: "Phone Hooks",
       hint: "Make TikTok open this app first. Takes a minute.",
     },
@@ -424,8 +424,8 @@ export default function RescueFlow({
   ];
 
   return (
-    <main className="flex flex-col gap-8">
-      <header className="flex flex-col gap-4 pt-2">
+    <main className="flex flex-col gap-6">
+      <header className="flex flex-col gap-3 pt-1">
         <div
           className="reveal typed flex items-center justify-between border-b border-dashed border-ink-faint pb-2"
           style={{ "--i": 0 } as React.CSSProperties}
@@ -435,14 +435,12 @@ export default function RescueFlow({
         </div>
 
         <div className="reveal" style={{ "--i": 1 } as React.CSSProperties}>
-          <h1 className="relative w-fit text-[3.25rem] leading-[0.95] tracking-tight text-ink">
-            Why
-            <br />
-            Later?
+          <h1 className="relative w-fit text-[2.5rem] leading-none tracking-tight text-ink">
+            Why Later?
             <svg
               aria-hidden="true"
               viewBox="0 0 220 18"
-              className="absolute -bottom-3 left-0 h-4 w-[105%] overflow-visible"
+              className="absolute -bottom-2 left-0 h-3 w-[105%] overflow-visible"
             >
               <path
                 d="M3 11 C 40 4, 80 15, 120 8 S 190 6, 216 10"
@@ -464,10 +462,10 @@ export default function RescueFlow({
         </div>
 
         <blockquote
-          className="reveal mt-2 flex flex-col gap-1"
+          className="reveal mt-1 flex flex-col gap-1"
           style={{ "--i": 2 } as React.CSSProperties}
         >
-          <p className="note -rotate-1 text-xl">{QUOTE}</p>
+          <p className="note -rotate-1 text-lg leading-snug">{QUOTE}</p>
           <footer className="typed">— {QUOTE_AUTHOR}</footer>
         </blockquote>
       </header>

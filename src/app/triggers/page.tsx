@@ -28,25 +28,6 @@ export default function TriggersPage() {
           <ul className="flex flex-col">
             <li className="border-b border-rule">
               <a
-                href="#when-then"
-                className="group flex min-h-12 items-center justify-between gap-3"
-              >
-                <span>
-                  <span className="font-bold text-ink group-hover:underline">
-                    When-Then cards
-                  </span>
-                  <span className="text-sm text-ink-soft">
-                    {" "}
-                    · a plan for the moment the urge hits
-                  </span>
-                </span>
-                <span aria-hidden="true" className="font-mono text-ink-soft">
-                  ↓
-                </span>
-              </a>
-            </li>
-            <li className="border-b border-rule">
-              <a
                 href="#phone-hook"
                 className="group flex min-h-12 items-center justify-between gap-3"
               >
@@ -64,12 +45,31 @@ export default function TriggersPage() {
                 </span>
               </a>
             </li>
+            <li className="border-b border-rule">
+              <a
+                href="#when-then"
+                className="group flex min-h-12 items-center justify-between gap-3"
+              >
+                <span>
+                  <span className="font-bold text-ink group-hover:underline">
+                    When-Then cards
+                  </span>
+                  <span className="text-sm text-ink-soft">
+                    {" "}
+                    · a plan for the moment the urge hits
+                  </span>
+                </span>
+                <span aria-hidden="true" className="font-mono text-ink-soft">
+                  ↓
+                </span>
+              </a>
+            </li>
           </ul>
         </nav>
       </header>
-      <TriggersManager />
-      <hr className="border-t-2 border-dashed border-ink-faint" />
       <PhoneHookGuide />
+      <hr className="border-t-2 border-dashed border-ink-faint" />
+      <TriggersManager />
       <BottomNav />
     </main>
   );

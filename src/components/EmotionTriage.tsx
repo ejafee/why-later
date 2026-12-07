@@ -42,7 +42,7 @@ export default function EmotionTriage({
     <section aria-label="Emotion triage" className="flex flex-col gap-6 pt-1">
       <RescueProgress step={2} />
       <header className="flex flex-col gap-2">
-        <button type="button" onClick={onBack} className="link-pencil -mt-2 w-fit">
+        <button type="button" onClick={onBack} className="btn-back">
           <span aria-hidden="true">←</span> Back
         </button>
         <h2 className="text-[1.9rem] leading-tight text-ink">
@@ -131,14 +131,21 @@ export default function EmotionTriage({
         </aside>
       ) : null}
 
-      <button
-        type="button"
-        onClick={onContinue}
-        disabled={!selected}
-        className="btn btn-primary w-full text-base"
-      >
-        Next: shrink the task
-      </button>
+      <div className="flex flex-col gap-2">
+        <button
+          type="button"
+          onClick={onContinue}
+          disabled={!selected}
+          className="btn btn-primary w-full text-base"
+        >
+          Next: shrink the task
+        </button>
+        {!selected ? (
+          <p className="text-center text-sm text-ink-soft">
+            Pick one above to continue.
+          </p>
+        ) : null}
+      </div>
     </section>
   );
 }

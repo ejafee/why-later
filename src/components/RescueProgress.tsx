@@ -24,7 +24,7 @@ export default function RescueProgress({ step }: RescueProgressProps) {
           return (
             <li
               key={label}
-              className={`relative flex items-center gap-1 px-1.5 py-1 font-mono text-[11px] ${
+              className={`relative flex items-center gap-1 px-1.5 py-1 font-mono text-xs ${
                 current
                   ? "font-bold text-ink"
                   : done

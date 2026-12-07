@@ -47,14 +47,14 @@ export default function BottomNav() {
               >
                 <span
                   aria-hidden="true"
-                  className={`font-mono text-[10px] leading-none ${
+                  className={`font-mono text-xs leading-none ${
                     active ? "text-marker" : "text-ink-faint"
                   }`}
                 >
                   {tab}
                 </span>
                 <span
-                  className={`mt-1 text-[13px] leading-none ${
+                  className={`mt-1 text-sm leading-none ${
                     active ? "font-bold" : ""
                   }`}
                 >

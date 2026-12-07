@@ -13,7 +13,7 @@
   --color-sheet: #fffdf7; /* loose sheet / index card */
   --color-ink: #1b2340; /* blue-black pen */
   --color-ink-soft: #5d6479; /* pencil */
-  --color-ink-faint: #7f8597;
+  --color-ink-faint: #666d80;
   --color-pen: #2b47a6; /* ballpoint blue */
   --color-marker: #d43d27; /* red pen — ticks, stamps, encouragement only */
   --color-marker-dark: #a82c1a;
@@ -173,6 +173,32 @@ body {
     font-size: 1.25rem;
     line-height: 1.2;
     color: var(--color-ink);
+  }
+
+  /* Back / Exit: a clearly tappable pill, same place on every rescue step */
+  .btn-back {
+    display: inline-flex;
+    min-height: 3rem;
+    width: fit-content;
+    align-items: center;
+    gap: 0.375rem;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 0.375rem;
+    background: var(--color-sheet);
+    padding: 0 0.875rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    transition: background-color 120ms ease;
+  }
+
+  .btn-back:hover {
+    background: var(--color-paper);
+  }
+
+  .btn-back:focus-visible {
+    outline: 3px solid var(--color-pen);
+    outline-offset: 2px;
   }
 
   /* Quiet text link in pencil, underlined like a correction */

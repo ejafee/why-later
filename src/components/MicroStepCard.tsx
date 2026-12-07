@@ -127,7 +127,7 @@ export default function MicroStepCard({
     <section aria-label="Micro step" className="flex flex-col gap-6 pt-1">
       <RescueProgress step={3} />
       <header className="flex flex-col gap-2">
-        <button type="button" onClick={onBack} className="link-pencil -mt-2 w-fit">
+        <button type="button" onClick={onBack} className="btn-back">
           <span aria-hidden="true">←</span> Back
         </button>
         <h2 className="text-[1.9rem] leading-tight text-ink">

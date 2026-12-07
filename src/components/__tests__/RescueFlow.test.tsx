@@ -124,7 +124,7 @@ describe("RescueFlow — home view", () => {
     ).toHaveAttribute("href", "/room");
     expect(
       screen.getByRole("link", { name: "Phone Hooks" }),
-    ).toHaveAttribute("href", "/triggers");
+    ).toHaveAttribute("href", "/triggers#phone-hook");
   });
 });
 
